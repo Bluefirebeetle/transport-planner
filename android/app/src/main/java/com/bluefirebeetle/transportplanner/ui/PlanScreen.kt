@@ -60,6 +60,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -283,7 +284,7 @@ private fun DeckView(plan: PlanView, lv: LoadView, maxL: Double, selected: Plann
         val hPx = DeckRenderer.height(wPx, lv.load.v, maxL, pad)
         val hits = remember(lv, wPx) { ArrayList<DeckRenderer.Hit>() }
         Canvas(
-            Modifier.fillMaxWidth().height(with(density) { hPx.toDp() })
+            Modifier.fillMaxWidth().height(with(density) { hPx.toDp() }).clipToBounds()
                 .semantics { contentDescription = "Top view of ${lv.label}, front on the left" }
                 .pointerInput(lv, wPx) {
                     detectTapGestures { pos ->
@@ -406,7 +407,7 @@ fun View3DScreen(plan: PlanView, start: Int, onDismiss: () -> Unit) {
                 val dp = LocalDensity.current.density
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     Canvas(
-                        Modifier.fillMaxSize()
+                        Modifier.fillMaxSize().clipToBounds()
                             .semantics { contentDescription = "3D view of ${lv.label}. Drag to turn, pinch to zoom, double-tap to fit." }
                             .pointerInput(lv) {
                                 detectTransformGestures { _, pan, zoom, _ ->

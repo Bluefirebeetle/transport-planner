@@ -134,7 +134,7 @@ class Scene3D(private val load: Planner.Load, items: List<Planner.Item>) {
     private class Face(val pts: FloatArray, val depth: Double, val color: Int, val outline: Boolean)
 
     fun draw(c: Canvas, w: Float, h: Float, dp: Float, background: Int, frameColor: Int) {
-        c.drawColor(background)
+        c.drawRect(0f, 0f, w, h, Paint().apply { color = background })
         val cam = camera()
         val focal = (h / 2) / tan(fov / 2)
         val cxs = w / 2
