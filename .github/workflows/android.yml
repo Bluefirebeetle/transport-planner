@@ -69,7 +69,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/out
-          cp app/build/screens/*.png /tmp/out/ 2>/dev/null || true
+          cp app/build/screens/* /tmp/out/ 2>/dev/null || true
           cp -r app/build/reports/tests /tmp/out/test-report 2>/dev/null || true
           cd /tmp/out
           git init -q

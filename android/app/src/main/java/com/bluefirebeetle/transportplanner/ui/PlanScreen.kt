@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -385,10 +386,10 @@ fun View3DDialog(plan: PlanView, start: Int, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column {
-                TopAppBar(
-                    title = { Text("3D view") },
-                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close 3D view") } },
-                )
+                Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close 3D view") }
+                    Text("3D view", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp))
+                }
                 if (plan.loads.size > 1) {
                     ScrollableTabRow(selectedTabIndex = sel, edgePadding = 12.dp) {
                         plan.loads.forEachIndexed { i, lv -> Tab(selected = i == sel, onClick = { sel = i }, text = { Text("${lv.label}: ${lv.load.v.name}") }) }

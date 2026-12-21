@@ -132,18 +132,19 @@ private fun VehicleRow(v: VehicleSpec, onToggle: (Boolean) -> Unit, onClick: () 
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(vehicleMeta(v), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Tap to edit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 if (v.preset != null) {
                     Text("Typical values, check your container's plate", style = MaterialTheme.typography.labelSmall, color = Color(0xFFB06000))
                 }
             }
-            Switch(checked = v.on, onCheckedChange = onToggle)
-            IconButton(onClick = onDelete) { Icon(Icons.Filled.Close, contentDescription = "Remove ${v.name}") }
+            Spacer(Modifier.width(8.dp))
+            Switch(checked = v.on, onCheckedChange = onToggle, modifier = Modifier.padding(end = 12.dp))
         }
     }
 }
 
 @Composable
-fun VehicleEditorSheet(v: VehicleSpec, onChange: (VehicleSpec) -> Unit, onDismiss: () -> Unit) {
+fun VehicleEditorSheet(v: VehicleSpec, onChange: (VehicleSpec) -> Unit, onDismiss: () -> Unit, onRemove: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(
@@ -173,7 +174,8 @@ fun VehicleEditorSheet(v: VehicleSpec, onChange: (VehicleSpec) -> Unit, onDismis
                 "Cost per trip (optional)", v.cost, { x -> onChange(v.copy(cost = x)) }, Modifier.fillMaxWidth(),
                 suffix = "AED", placeholder = "Leave empty if not known", showZeroAsEmpty = true,
             )
-            Spacer(Modifier.height(8.dp))
+            HorizontalDivider()
+            TextButton(onClick = onRemove) { Text("Remove this vehicle", color = MaterialTheme.colorScheme.error) }
         }
     }
 }

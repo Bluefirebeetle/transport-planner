@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -196,6 +197,7 @@ fun ItemEditorSheet(
     onChange: (CargoItem) -> Unit,
     onDismiss: () -> Unit,
     onSuggestAngle: () -> Unit,
+    onRemove: () -> Unit,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
@@ -236,11 +238,13 @@ fun ItemEditorSheet(
 
             HorizontalDivider(Modifier.padding(top = 6.dp))
             Text("Position on the deck", style = MaterialTheme.typography.titleMedium)
+            Text("Tick every position this item may travel in. The planner picks the best one.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SwitchRow("Can turn on the deck", item.rot, { onChange(item.copy(rot = it)) }, subtitle = "Length may run across the deck")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = item.pf, onClick = { onChange(item.copy(pf = !item.pf)) }, label = { Text("Flat") })
-                FilterChip(selected = item.pv, onClick = { onChange(item.copy(pv = !item.pv)) }, label = { Text("Standing vertical") })
-                FilterChip(selected = item.pi, onClick = { onChange(item.copy(pi = !item.pi)) }, label = { Text("Inclined") })
+                val tick: @Composable () -> Unit = { Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) }
+                FilterChip(selected = item.pf, onClick = { onChange(item.copy(pf = !item.pf)) }, label = { Text("Flat") }, leadingIcon = if (item.pf) tick else null)
+                FilterChip(selected = item.pv, onClick = { onChange(item.copy(pv = !item.pv)) }, label = { Text("Standing vertical") }, leadingIcon = if (item.pv) tick else null)
+                FilterChip(selected = item.pi, onClick = { onChange(item.copy(pi = !item.pi)) }, label = { Text("Inclined") }, leadingIcon = if (item.pi) tick else null)
             }
             if (item.pi) {
                 SwitchRow("Choose the angle automatically", item.aa, { onChange(item.copy(aa = it)) }, subtitle = "Smallest angle that fits each vehicle, plus 5°")
@@ -248,7 +252,8 @@ fun ItemEditorSheet(
                 OutlinedButton(onClick = onSuggestAngle) { Text("Suggest an angle") }
                 Note("Inclined pieces need an A-frame or support, which is not included in the space used.")
             }
-            Spacer(Modifier.height(8.dp))
+            HorizontalDivider(Modifier.padding(top = 6.dp))
+            TextButton(onClick = onRemove) { Text("Remove this item", color = MaterialTheme.colorScheme.error) }
         }
     }
 }

@@ -89,6 +89,20 @@ class ScreensTest {
         shot("08_view3d")
     }
 
+    @Test fun s10_pdf() {
+        val state = example(2).apply {
+            vehicles = vehicles.mapIndexed { i, v -> v.copy(cost = listOf(150.0, 300.0, 1200.0, 1800.0)[i]) }
+            brandName = "Bluefire Logistics"
+        }
+        state.plan = computePlan(state.cargo, state.vehicles, state.centre, state.rankCost)
+        try {
+            java.io.File("build/screens").mkdirs()
+            java.io.File("build/screens/plan.pdf").writeBytes(PdfExport.build(state))
+        } catch (e: Throwable) {
+            java.io.File("build/screens/pdf-error.txt").writeText(e.toString())
+        }
+    }
+
     @Test fun s09_cargo_dark() {
         val state = example(0)
         state.plan = computePlan(state.cargo, state.vehicles, state.centre, state.rankCost)

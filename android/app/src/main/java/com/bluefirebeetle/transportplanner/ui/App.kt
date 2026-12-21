@@ -147,17 +147,10 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
                 NavigationBar {
                     PAGES.forEachIndexed { i, name ->
                         val icon = when (i) { 0 -> AppIcons.Cargo; 1 -> AppIcons.Truck; else -> AppIcons.Plan }
-                        val badge = when (i) {
-                            0 -> if (state.cargo.isNotEmpty()) "${state.cargo.size}" else null
-                            1 -> "${state.vehicles.count { it.on }}"
-                            else -> state.plan?.result?.best?.loads?.size?.toString()
-                        }
                         NavigationBarItem(
                             selected = state.page == i,
                             onClick = { state.page = i },
-                            icon = {
-                                BadgedBox(badge = { if (badge != null) Badge { Text(badge) } }) { Icon(icon, contentDescription = null) }
-                            },
+                            icon = { Icon(icon, contentDescription = null) },
                             label = { Text("${i + 1} $name") },
                         )
                     }
@@ -220,7 +213,10 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
     editItem?.let { i ->
         val it = state.cargo.getOrNull(i)
         if (it == null) editItem = null
-        else ItemEditorSheet(i, it, onChange = { n -> state.updateItem(i, n) }, onDismiss = { editItem = null }, onSuggestAngle = { angleFor = i })
+        else ItemEditorSheet(
+            i, it, onChange = { n -> state.updateItem(i, n) }, onDismiss = { editItem = null }, onSuggestAngle = { angleFor = i },
+            onRemove = { editItem = null; undoable("Removed \"${it.d}\"") { state.removeItem(i) } },
+        )
     }
     angleFor?.let { i ->
         val it = state.cargo.getOrNull(i)
@@ -238,7 +234,10 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
     editVehicle?.let { i ->
         val v = state.vehicles.getOrNull(i)
         if (v == null) editVehicle = null
-        else VehicleEditorSheet(v, onChange = { n -> state.updateVehicle(i, n) }, onDismiss = { editVehicle = null })
+        else VehicleEditorSheet(
+            v, onChange = { n -> state.updateVehicle(i, n) }, onDismiss = { editVehicle = null },
+            onRemove = { editVehicle = null; undoable("Removed \"${v.name}\"") { state.removeVehicle(i) } },
+        )
     }
     if (showPaste) PasteDialog(
         onAdd = { text, replace ->
