@@ -150,6 +150,26 @@ g.pc{cursor:pointer}g.pc.sel rect{stroke:#e8251a!important;stroke-width:6!import
 .resband{padding-top:clamp(28px,4vw,52px)}
 @media(min-width:1000px){.resgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}}
 .vband{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+/* ---- step-by-step pages ---- */
+.page{display:none}.page.on{display:block}
+.steps{position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stepsin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px max(5vw,8px)}
+.step{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:8px;cursor:pointer;min-height:52px;min-width:0;border-bottom:3px solid transparent}
+.step:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.step .sn{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px "Inter Tight",sans-serif;background:var(--panel);color:var(--ink)}
+.step .st{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.step b{font-size:15px}.step small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.on{border-bottom-color:var(--red)}.step.on .sn{background:var(--red);color:#fff}
+.step.done .sn{background:var(--ink);color:var(--bg)}
+@media(max-width:420px){.step{flex-direction:column;gap:3px;text-align:center;padding:6px 2px}.step .st{align-items:center}}
+.navband{padding-top:8px;padding-bottom:28px}
+.pnav{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:16px}
+.pnav button{min-height:48px}
+.pnext{margin-left:auto}
+body.pg3 #mbar{display:none!important}
+.top{padding-top:clamp(14px,2vw,28px);padding-bottom:clamp(14px,2vw,28px)}
+@media(max-width:600px){.top p{display:none}}
+@media print{.steps,.navband{display:none!important}#p3{display:block!important}}
 /* print-only sheet */
 .printonly{display:none}
 .pinfo,.ptab{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px}
@@ -254,6 +274,15 @@ button.link:hover{color:var(--red)}
 
 <section class="band printonly" id="printonly"></section>
 
+<nav class="steps" id="steps" aria-label="Steps">
+<div class="wrap stepsin">
+<button class="step" data-go="1"><span class="sn">1</span><span class="st"><b>Cargo</b><small id="s1">Add items</small></span></button>
+<button class="step" data-go="2"><span class="sn">2</span><span class="st"><b>Vehicles</b><small id="s2">Choose vehicles</small></span></button>
+<button class="step" data-go="3"><span class="sn">3</span><span class="st"><b>Plan</b><small id="s3">See the result</small></span></button>
+</div></nav>
+
+<main>
+<div class="page" id="p1" data-page="1">
 <section class="band jobband"><div class="wrap">
 <div class="jobbar">
  <label class="fld">Job name<input type="text" data-j="name" id="jName" placeholder="e.g. Pump skids to Jebel Ali"></label>
@@ -298,15 +327,22 @@ button.link:hover{color:var(--red)}
 </div>
 </div></section>
 
+<section class="band navband"><div class="wrap pnav"><span></span><button class="pri pnext" data-go="2">Next: Vehicles →</button></div></section>
+</div>
+<div class="page" id="p2" data-page="2">
 <section class="band vband"><div class="wrap">
-<details class="more" id="vDet" style="border:0;margin:0;padding:0"><summary><h2 style="margin:0">Vehicles</h2><span class="cnt" id="vCount"></span></summary>
+<div id="vDet"><div class="secthead"><h2>Vehicles</h2><span class="note" style="margin:0" id="vCount"></span></div>
+<p class="note" style="margin:-4px 0 12px">Tick the vehicles you can use and check their sizes. The plan picks from the ticked ones.</p>
 <div class="scroll"><table class="ed" id="vtab"></table></div>
 <div class="row presetrow"><button id="addV">+ Add vehicle type</button><select id="presetSel" aria-label="Add a container preset"><option value="">+ Add container preset…</option><option value="20">20 ft container</option><option value="40">40 ft container</option><option value="40hc">40 ft High Cube container</option></select><span style="flex:1"></span><button class="link" id="resetV">Reset to defaults</button></div>
 <p class="note">The figures are typical UAE values to start with; replace them with your own vehicles' deck sizes and payloads. "Max cargo height" is the load height above the deck. Untick "Use" to leave a vehicle out. "Cost / trip" is optional: fill it in to compare plans by cost and to rank by "Lowest cost".</p>
 <p class="note">Container presets use the inside dimensions and max payload that Hapag-Lloyd publishes for its standard containers. They are typical values: always check your container's data plate, and remember that road weight limits can be lower than the container's payload.</p>
-</details>
+</div>
 </div></section>
 
+<section class="band navband"><div class="wrap pnav"><button class="pback" data-go="1">← Cargo</button><button class="pri pnext" data-go="3">See the plan →</button></div></section>
+</div>
+<div class="page" id="p3" data-page="3">
 <section class="band loadsband" id="plans"><div class="wrap">
 <div class="secthead"><h2>Load plans</h2>
 <label class="optrow" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;font-weight:600">Part loads go <select id="optPlace" data-o="place"><option value="front">against the front</option><option value="centre">in the middle</option></select></label></div>
@@ -332,15 +368,19 @@ button.link:hover{color:var(--red)}
 <aside class="res" id="res" aria-live="polite"></aside>
 </div></section>
 
+<section class="band navband"><div class="wrap pnav"><button class="pback" data-go="2">← Vehicles</button></div></section>
+</div>
+</main>
+
 <footer class="band" style="padding-top:16px;padding-bottom:24px"><div class="wrap note" style="margin:0">Transport Planner · Your data stays on this device · <a href="privacy.html" style="color:inherit">Privacy policy</a></div></footer>
 
 <div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="gcard">
 <h2 id="gTitle">Plan a load in 3 steps</h2>
 <p class="note" style="margin:0">Work out how many vehicles your cargo needs and how to load each one.</p>
 <ol class="gsteps">
-<li><div><b>Add cargo</b><span>Tap "+ Add item" and enter size, weight and quantity, or paste rows from Excel.</span></div></li>
-<li><div><b>Check vehicles</b><span>Open "Vehicles" below the cargo list and set your own trucks' deck sizes and payloads. Costs are optional.</span></div></li>
-<li><div><b>See the plan</b><span>Each load is drawn in 2D and 3D, and the plan at the end shows the vehicles needed. Print or share it from there.</span></div></li>
+<li><div><b>Add cargo</b><span>On the Cargo page, tap "+ Add item" and enter size, weight and quantity, or paste rows from Excel.</span></div></li>
+<li><div><b>Check vehicles</b><span>On the Vehicles page, tick the trucks you can use and check their deck sizes and payloads. Costs are optional.</span></div></li>
+<li><div><b>See the plan</b><span>The Plan page draws each load in 2D and 3D, and ends with the vehicles needed. Print or share it from there.</span></div></li>
 </ol>
 <div class="row"><button class="pri" id="gClose">Start planning</button><button id="gExample">Load example job</button></div>
 <p class="note" style="margin-top:10px">You can open this guide again with the "? Help" button at the top.</p>
@@ -1690,7 +1730,7 @@ function draw3d(){
  R.fitTo={v,cl,ch};
  if(key!==camKey){camKey=key;fitCam(R);R.lastW=$('#v3d').clientWidth}}
 function calc(){
- renderPrint();{const el=$('#vCount');if(el)el.textContent=V.filter(v=>v.on).length+' of '+V.length+' types in use'}
+ renderPrint();stepInfo('');{const el=$('#vCount');if(el)el.textContent=V.filter(v=>v.on).length+' of '+V.length+' types in use'}
  const VV=V.filter(v=>v.on&&v.L>0&&v.W>0&&v.H>0&&v.kg>0);
  const items=C.map((c,i)=>i).filter(i=>C[i].q>=1&&C[i].l>0&&C[i].w>0&&C[i].h>0&&C[i].kg>=0);
  const pieces=items.reduce((t,i)=>t+Math.round(C[i].q),0);
@@ -1722,7 +1762,7 @@ function calc(){
  $('#res').innerHTML=h;
  /* label size: at least about 13 px on screen whatever the phone width; small pieces get a short label or none (tap shows it) */
  const maxL=Math.max(...best.loads.map(b=>b.v.L)),base=maxL*100*0.024;
- lastW=$('#loads').clientWidth||600;const avail=Math.max(lastW-34,200),ppu=avail/(maxL*100+base*1.6+2),fs=Math.max(base,13/ppu);
+ lastW=$('#loads').clientWidth||600;const avail=Math.max(lastW-34,200),ppu=avail/(maxL*100+base*1.6+2),fs=Math.max(13/ppu,Math.min(base,18/ppu));
  $('#loads').innerHTML=groups.map((g,n)=>{const b=g.b,s=stats(b),v=b.v,bs=balStats(b),lim=Math.max(s.kgp,s.ap)<70?'part':s.kgp>=s.ap?'weight':'floor space';
   const lab=p=>(p.i+1)+(p.n>1?'×'+p.n:'')+(p.o.m==='vert'?' V':p.o.m==='incl'?' I':'');
   const tipOf=(p,up)=>`#${p.i+1} ${C[p.i].d||'Item'}: ${p.n} piece${p.n>1?'s stacked':''}${p.o.m==='vert'?', standing vertical':p.o.m==='incl'?', inclined '+p.o.deg+'°':''}${up?', on top of #'+(p.on+1):''}`;
@@ -1744,7 +1784,7 @@ function calc(){
   <div>Floor used <strong>${fmt(s.ap)}%</strong><div class="bar"><i class="${lim==='floor space'?'hot':''}" style="width:${Math.min(s.ap,100)}%"></i></div></div>
   <div>Deck length used <strong>${fmt(s.len,2)} of ${fmt(v.L,2)} m</strong><div class="bar"><i style="width:${Math.min(s.len/v.L*100,100)}%"></i></div></div></div>
   ${bal}<div class="deckwrap">${svg}</div><p class="tipline" aria-live="polite"></p><p class="note">${lim==='part'?'Part load: room to spare, but no smaller vehicle can carry this cargo in the same number of trips.':'Full by '+lim+'.'} Axle loads are not calculated; check them against the vehicle's limits for heavy loads.</p></article>`}).join('');
- curLoads=groups;if(sel>=curLoads.length)sel=0;draw3d();
+ curLoads=groups;if(sel>=curLoads.length)sel=0;draw3d();stepInfo(best.loads.length+' trip'+(best.loads.length>1?'s':''));
  $('#mtxt').innerHTML=`<b>${best.loads.length} trip${best.loads.length>1?'s':''}${withCost?' · '+aed(planCost(best)):''}</b><span>${bm.map(x=>x.n+' × '+esc(x.v.name)).join(', ')}${best.nofit.length||unbal.length?' · <span class="w">check warnings</span>':''}</span>`;
  const head=[J.name&&'Job: '+J.name,J.client&&'Client: '+J.client,J.date&&'Date: '+J.date].filter(Boolean).join('\n');
  lastText=(head?head+'\n\n':'')+'Transport plan\n'+bm.map(x=>`${x.n} x ${x.v.name}`).join('\n')+`\nTotal trips: ${best.loads.length}${withCost?'\nTotal cost: '+aed(planCost(best))+(noCostV.length?' (some vehicles have no cost)':''):''}\nCargo: ${fmt(totPcs)} pcs, ${fmt(totKg/1000,2)} t\n\n`+
@@ -1809,6 +1849,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  else if(d.o!==undefined){O[d.o]=t.value;all()}});
 $('#jFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)importJobs(f);e.target.value=''});
 document.addEventListener('click',e=>{
+ {const gb=e.target.closest&&e.target.closest('[data-go]');if(gb){go(gb.dataset.go);return}}
  /* tap a piece in the top view to see what it is */
  const pc=e.target.closest&&e.target.closest('g.pc');
  if(pc){const card=pc.closest('.load');card.querySelectorAll('g.pc.sel').forEach(x=>x.classList.remove('sel'));pc.classList.add('sel');const tl=card.querySelector('.tipline');if(tl)tl.textContent=pc.dataset.tip;return}
@@ -1847,7 +1888,7 @@ document.addEventListener('click',e=>{
  else if(t.id==='bLogo')$('#bFile').click();
  else if(t.id==='bLogoDel'){B.logo='';saveB();renderBrand();renderPrint();toast('Logo removed')}
  else if(t.id==='bClear'){B={name:'',logo:''};saveB();renderBrand();renderPrint();toast('Company name and logo removed')}
- else if(t.id==='mGo')$('#res').scrollIntoView({behavior:'smooth',block:'start'});});
+ else if(t.id==='mGo')go(3);});
 function parsePaste(txt){const yes=s=>/^(y|yes|true|1)$/i.test(String(s||'').trim());
  return txt.split(/\r?\n/).map(l=>l.split(l.includes('\t')?'\t':',')).filter(a=>a.length>=6&&num(a[1])>0)
  .map(a=>({d:a[0].trim()||'Item',q:num(a[1]),l:num(a[2]),w:num(a[3]),h:num(a[4]),kg:num(a[5]),st:yes(a[6]),ms:num(a[7]),rot:a[8]===undefined?true:yes(a[8]),pf:a[9]===undefined||!String(a[9]).trim()?true:/f/i.test(a[9]),pv:/v/i.test(a[9]||''),pi:/i/i.test(a[9]||''),ang:num(a[10])||30,cap:num(a[11])}))}
@@ -1877,13 +1918,30 @@ function undo(){if(!undoSnap)return;C=undoSnap.C;V=undoSnap.V;openC=new Set(undo
 document.addEventListener('focusin',e=>{const t=e.target;if(t.type==='number'&&!t.disabled)setTimeout(()=>{try{t.select()}catch(x){}},0)});
 /* phone: hide the bottom bar while the plan card is on screen */
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)$('#mbar').classList.toggle('hide',e.isIntersecting)},{threshold:0.15});io.observe($('#res'))}
+/* ---------- step pages: 1 Cargo, 2 Vehicles, 3 Plan ---------- */
+const PN={1:'cargo',2:'vehicles',3:'plan'};let page=1;
+const fromHash=()=>{const k=Object.keys(PN).find(k=>'#'+PN[k]===location.hash);return k?+k:0};
+function stepInfo(plan){const n=C.length,u=V.filter(v=>v.on).length;
+ $('#s1').textContent=n?n+' item'+(n>1?'s':''):'Add items';
+ $('#s2').textContent=u+' in use';
+ $('#s3').textContent=plan||'See the result'}
+function go(n,push){n=Math.min(3,Math.max(1,+n||1));page=n;
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',+p.dataset.page===n));
+ document.querySelectorAll('.step').forEach(s=>{const k=+s.dataset.go;s.classList.toggle('on',k===n);s.classList.toggle('done',k<n);if(k===n)s.setAttribute('aria-current','step');else s.removeAttribute('aria-current')});
+ document.body.classList.toggle('pg3',n===3);
+ try{localStorage.setItem('tp-page',n)}catch(e){}
+ /* phone Back button steps back through the pages */
+ try{if(push!==false&&location.hash!=='#'+PN[n])history.pushState({p:n},'','#'+PN[n])}catch(e){}
+ window.scrollTo(0,0);
+ if(n===3)calc()}
+window.addEventListener('popstate',()=>go(fromHash()||1,false));
 /* first-run guide */
 function showGuide(){$('#guide').classList.add('show');setTimeout(()=>{const b=$('#gClose');if(b)b.focus()},50)}
 function hideGuide(){$('#guide').classList.remove('show');try{localStorage.setItem('tp-guide','1')}catch(e){}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#guide').classList.contains('show'))hideGuide()});
 function loadExample(){if(C.length)snap('Replaced the cargo list with the example');
  C=clone(DEF_C);openC.clear();J=Object.assign(newJob(),{name:'Example job'});$('#sugg').innerHTML='';sel=0;
- renderC();renderJob();all();toast('Example job loaded');$('#cargoEdit').scrollIntoView({behavior:'smooth',block:'start'})}
+ renderC();renderJob();all();toast('Example job loaded');go(1)}
 /* company name and logo: kept on this device only */
 function renderBrand(){const n=$('#bName');if(n&&document.activeElement!==n)n.value=B.name||'';
  $('#logoPrev').innerHTML=B.logo?`<img src="${esc(B.logo)}" alt="Logo preview">`:'<span class="note" style="margin:0">No logo chosen</span>';
@@ -1902,6 +1960,8 @@ $('#bFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files
 /* phone turned or window resized: redraw the plans so labels stay readable */
 let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const w=$('#loads').clientWidth;if(Math.abs(w-lastW)>40)calc()},250)});
 renderC();renderV();renderJob();renderBrand();calc();renderJobState();
+{let start=fromHash();if(!start){try{start=+localStorage.getItem('tp-page')||1}catch(e){start=1}}if(!C.length)start=1;
+ try{history.replaceState({p:start},'','#'+PN[start])}catch(e){}go(start,false)}
 try{if(!localStorage.getItem('tp-guide'))showGuide()}catch(e){}
 /* offline support when the app is served from a website (not when opened as a local file) */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -1,6 +1,6 @@
 /* Transport Planner service worker: keeps the app working offline.
    Change VERSION whenever you upload a new index.html so phones pick up the update. */
-const VERSION = 'tp-v5';
+const VERSION = 'tp-v6';
 const FILES = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png', 'favicon-48.png'];
 
