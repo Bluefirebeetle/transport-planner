@@ -1,0 +1,98 @@
+package com.bluefirebeetle.transportplanner
+
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import com.bluefirebeetle.transportplanner.data.CONTAINER_PRESETS
+import com.bluefirebeetle.transportplanner.data.EXAMPLE_CARGO
+import com.bluefirebeetle.transportplanner.data.JobInfo
+import com.bluefirebeetle.transportplanner.ui.Platform
+import com.bluefirebeetle.transportplanner.ui.TransportApp
+import com.bluefirebeetle.transportplanner.ui.TransportTheme
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Renders each screen to an image (build/screens) so the design can be checked without a phone. */
+@OptIn(ExperimentalRoborazziApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w412dp-h915dp-xxhdpi")
+class ScreensTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val platform = object : Platform {
+        override fun copyText(text: String) {}
+        override fun shareText(text: String) {}
+        override fun printPdf() {}
+        override fun sharePdf() {}
+        override fun exportJobs() {}
+        override fun importJobs() {}
+        override fun pickLogo() {}
+    }
+
+    private fun show(state: AppState) {
+        state.plan = computePlan(state.cargo, state.vehicles, state.centre, state.rankCost)
+        rule.setContent { TransportTheme(dark = false) { TransportApp(state, platform, SnackbarHostState()) } }
+        settle()
+    }
+
+    private fun settle() {
+        repeat(6) { rule.mainClock.advanceTimeBy(400); Thread.sleep(150); rule.waitForIdle() }
+    }
+
+    private fun example(page: Int) = AppState(null).apply {
+        cargo = EXAMPLE_CARGO; job = JobInfo(name = "Example job"); guideSeen = true; this.page = page
+    }
+
+    private fun shot(name: String) = captureScreenRoboImage("build/screens/$name.png")
+
+    @Test fun s01_guide() { show(AppState(null)); shot("01_guide") }
+
+    @Test fun s02_cargo_empty() { show(AppState(null).apply { guideSeen = true }); shot("02_cargo_empty") }
+
+    @Test fun s03_cargo_list() { show(example(0)); shot("03_cargo_list") }
+
+    @Test fun s04_item_editor() {
+        show(example(0))
+        rule.onNodeWithText("Steel plate, 3.2 m wide").performClick(); settle()
+        shot("04_item_editor")
+    }
+
+    @Test fun s05_vehicles() {
+        show(example(1).apply { vehicles = vehicles.mapIndexed { i, v -> v.copy(cost = listOf(150.0, 300.0, 1200.0, 1800.0)[i]) } + CONTAINER_PRESETS[2].toVehicle() })
+        shot("05_vehicles")
+    }
+
+    @Test fun s06_plan_top() { show(example(2)); shot("06_plan_top") }
+
+    @Test fun s07_plan_summary() {
+        show(example(2).apply { vehicles = vehicles.mapIndexed { i, v -> v.copy(cost = listOf(150.0, 300.0, 1200.0, 1800.0)[i]) } })
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Print or save PDF")); settle()
+        shot("07_plan_summary")
+    }
+
+    @Test fun s08_view3d() {
+        show(example(2))
+        rule.onAllNodesWithText("3D")[1].performClick(); settle()
+        shot("08_view3d")
+    }
+
+    @Test fun s09_cargo_dark() {
+        val state = example(0)
+        state.plan = computePlan(state.cargo, state.vehicles, state.centre, state.rankCost)
+        rule.setContent { TransportTheme(dark = true) { TransportApp(state, platform, SnackbarHostState()) } }
+        settle(); shot("09_cargo_dark")
+    }
+}
