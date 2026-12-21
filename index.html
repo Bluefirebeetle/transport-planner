@@ -147,7 +147,7 @@ g.pc{cursor:pointer}g.pc.sel rect{stroke:#e8251a!important;stroke-width:6!import
 /* plan shown at the end of the page: cargo, then vehicles, then results */
 .grid{grid-template-columns:minmax(0,1fr)!important}
 .res{position:static!important;max-height:none!important;overflow:visible!important}
-.resband{padding-bottom:8px}
+.resband{padding-top:clamp(28px,4vw,52px)}
 @media(min-width:1000px){.resgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}}
 .vband{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 /* print-only sheet */
@@ -307,11 +307,6 @@ button.link:hover{color:var(--red)}
 </details>
 </div></section>
 
-<section class="band resband" id="resband"><div class="wrap">
-<h2>Plan</h2>
-<aside class="res" id="res" aria-live="polite"></aside>
-</div></section>
-
 <section class="band loadsband" id="plans"><div class="wrap">
 <div class="secthead"><h2>Load plans</h2>
 <label class="optrow" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;font-weight:600">Part loads go <select id="optPlace" data-o="place"><option value="front">against the front</option><option value="centre">in the middle</option></select></label></div>
@@ -332,6 +327,11 @@ button.link:hover{color:var(--red)}
 </div>
 </div></section>
 
+<section class="band resband" id="resband"><div class="wrap">
+<h2>Plan</h2>
+<aside class="res" id="res" aria-live="polite"></aside>
+</div></section>
+
 <footer class="band" style="padding-top:16px;padding-bottom:24px"><div class="wrap note" style="margin:0">Transport Planner · Your data stays on this device · <a href="privacy.html" style="color:inherit">Privacy policy</a></div></footer>
 
 <div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="gcard">
@@ -340,7 +340,7 @@ button.link:hover{color:var(--red)}
 <ol class="gsteps">
 <li><div><b>Add cargo</b><span>Tap "+ Add item" and enter size, weight and quantity, or paste rows from Excel.</span></div></li>
 <li><div><b>Check vehicles</b><span>Open "Vehicles" below the cargo list and set your own trucks' deck sizes and payloads. Costs are optional.</span></div></li>
-<li><div><b>See the plan</b><span>The plan at the end shows the vehicles needed, and each load is drawn in 2D and 3D. Print or share it from there.</span></div></li>
+<li><div><b>See the plan</b><span>Each load is drawn in 2D and 3D, and the plan at the end shows the vehicles needed. Print or share it from there.</span></div></li>
 </ol>
 <div class="row"><button class="pri" id="gClose">Start planning</button><button id="gExample">Load example job</button></div>
 <p class="note" style="margin-top:10px">You can open this guide again with the "? Help" button at the top.</p>
