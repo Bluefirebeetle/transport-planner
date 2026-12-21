@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -132,12 +133,11 @@ private fun VehicleRow(v: VehicleSpec, onToggle: (Boolean) -> Unit, onClick: () 
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(vehicleMeta(v), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Tap to edit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 if (v.preset != null) {
                     Text("Typical values, check your container's plate", style = MaterialTheme.typography.labelSmall, color = Color(0xFFB06000))
                 }
             }
-            Spacer(Modifier.width(8.dp))
+            IconButton(onClick = onClick) { Icon(Icons.Filled.Edit, contentDescription = "Edit ${v.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             Switch(checked = v.on, onCheckedChange = onToggle, modifier = Modifier.padding(end = 12.dp))
         }
     }

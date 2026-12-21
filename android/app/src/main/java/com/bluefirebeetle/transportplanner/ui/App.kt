@@ -269,7 +269,7 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
         onRemoveLogo = { state.setLogoBitmap(null) },
         onDismiss = { showCompany = false },
     )
-    show3D?.let { n -> state.plan?.let { p -> View3DDialog(p, n) { show3D = null } } }
+    show3D?.let { n -> state.plan?.let { p -> View3DScreen(p, n) { show3D = null } } }
     if (!state.guideSeen) GuideDialog(
         onStart = { state.guideSeen = true },
         onExample = { state.guideSeen = true; loadExample() },

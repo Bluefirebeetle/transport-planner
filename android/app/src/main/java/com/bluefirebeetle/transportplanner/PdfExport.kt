@@ -23,12 +23,45 @@ object PdfExport {
     private val LINE = 0xFFB9C1C8.toInt()
     private val RED = 0xFFC8261B.toInt()
 
+    /** Where pages go: a PDF file, or images for previews. */
+    interface PageSink {
+        fun start(number: Int, width: Int, height: Int): Canvas
+        fun finish()
+    }
+
     fun build(state: AppState): ByteArray {
+        val doc = PdfDocument()
+        var page: PdfDocument.Page? = null
+        render(state, object : PageSink {
+            override fun start(number: Int, width: Int, height: Int): Canvas =
+                doc.startPage(PdfDocument.PageInfo.Builder(width, height, number).create()).also { page = it }.canvas
+            override fun finish() { page?.let { doc.finishPage(it) } }
+        })
+        val out = ByteArrayOutputStream()
+        doc.writeTo(out)
+        doc.close()
+        return out.toByteArray()
+    }
+
+    /** Pages as images (for checking the layout). */
+    fun renderImages(state: AppState, scale: Float = 1.5f): List<Bitmap> {
+        val pages = ArrayList<Bitmap>()
+        render(state, object : PageSink {
+            override fun start(number: Int, width: Int, height: Int): Canvas {
+                val b = Bitmap.createBitmap((width * scale).toInt(), (height * scale).toInt(), Bitmap.Config.ARGB_8888)
+                pages.add(b)
+                return Canvas(b).also { it.drawColor(0xFFFFFFFF.toInt()); it.scale(scale, scale) }
+            }
+            override fun finish() {}
+        })
+        return pages
+    }
+
+    fun render(state: AppState, sink: PageSink) {
         val plan = state.plan
         val r = plan?.result
-        val doc = PdfDocument()
         var pageNo = 0
-        var page: PdfDocument.Page? = null
+        var started = false
         lateinit var c: Canvas
         var y = 0f
 
@@ -40,10 +73,10 @@ object PdfExport {
         val rule = Paint().apply { color = LINE; strokeWidth = 0.6f }
 
         fun newPage() {
-            page?.let { finishFooter(it.canvas, pageNo, small); doc.finishPage(it) }
+            if (started) { finishFooter(c, pageNo, small); sink.finish() }
             pageNo++
-            page = doc.startPage(PdfDocument.PageInfo.Builder(PW, PH, pageNo).create())
-            c = page!!.canvas
+            c = sink.start(pageNo, PW, PH)
+            started = true
             y = M
         }
 
@@ -192,11 +225,7 @@ object PdfExport {
             para("Axle loads are not calculated; check them against each vehicle's limits for heavy loads. Inclined pieces need an A-frame or support, not included in the space used.", small)
         }
 
-        page?.let { finishFooter(it.canvas, pageNo, small); doc.finishPage(it) }
-        val out = ByteArrayOutputStream()
-        doc.writeTo(out)
-        doc.close()
-        return out.toByteArray()
+        if (started) { finishFooter(c, pageNo, small); sink.finish() }
     }
 
     private fun finishFooter(c: Canvas, n: Int, p: Paint) {

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -381,11 +382,12 @@ private fun Kpi(label: String, value: String, muted: Color) {
 
 /** Full-screen 3D view of the loads. Drag to turn, pinch to zoom, double-tap to fit. */
 @Composable
-fun View3DDialog(plan: PlanView, start: Int, onDismiss: () -> Unit) {
+fun View3DScreen(plan: PlanView, start: Int, onDismiss: () -> Unit) {
     var sel by remember { mutableIntStateOf(start.coerceIn(0, (plan.loads.size - 1).coerceAtLeast(0))) }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    androidx.activity.compose.BackHandler(onBack = onDismiss)
+    run {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-            Column {
+            Column(Modifier.navigationBarsPadding()) {
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close 3D view") }
                     Text("3D view", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp))

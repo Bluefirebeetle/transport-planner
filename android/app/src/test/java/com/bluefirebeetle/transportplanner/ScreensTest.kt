@@ -95,11 +95,9 @@ class ScreensTest {
             brandName = "Bluefire Logistics"
         }
         state.plan = computePlan(state.cargo, state.vehicles, state.centre, state.rankCost)
-        try {
-            java.io.File("build/screens").mkdirs()
-            java.io.File("build/screens/plan.pdf").writeBytes(PdfExport.build(state))
-        } catch (e: Throwable) {
-            java.io.File("build/screens/pdf-error.txt").writeText(e.toString())
+        java.io.File("build/screens").mkdirs()
+        PdfExport.renderImages(state).forEachIndexed { i, b ->
+            java.io.File("build/screens/pdf_page_${i + 1}.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 
