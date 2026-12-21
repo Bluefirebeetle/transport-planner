@@ -144,6 +144,12 @@ g.pc{cursor:pointer}g.pc.sel rect{stroke:#e8251a!important;stroke-width:6!import
 .pbrand b{font:700 22px "Inter Tight",sans-serif}
 .presetrow select{min-height:44px}
 @media print{#helpBtn,.guide,.tipline,.fitrow,.rank{display:none!important}}
+/* plan shown at the end of the page: cargo, then vehicles, then results */
+.grid{grid-template-columns:minmax(0,1fr)!important}
+.res{position:static!important;max-height:none!important;overflow:visible!important}
+.resband{padding-bottom:8px}
+@media(min-width:1000px){.resgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}}
+.vband{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 /* print-only sheet */
 .printonly{display:none}
 .pinfo,.ptab{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px}
@@ -290,6 +296,19 @@ button.link:hover{color:var(--red)}
 <p class="note">"Carry on top" is how many kg of <strong>other</strong> cargo may sit on this item (one layer). Leave it at 0 if nothing else may go on it. If the item is stacked on itself, make sure the bottom piece can take the extra weight too.</p>
 </details>
 </div>
+</div></section>
+
+<section class="band vband"><div class="wrap">
+<details class="more" id="vDet" style="border:0;margin:0;padding:0"><summary><h2 style="margin:0">Vehicles</h2><span class="cnt" id="vCount"></span></summary>
+<div class="scroll"><table class="ed" id="vtab"></table></div>
+<div class="row presetrow"><button id="addV">+ Add vehicle type</button><select id="presetSel" aria-label="Add a container preset"><option value="">+ Add container preset…</option><option value="20">20 ft container</option><option value="40">40 ft container</option><option value="40hc">40 ft High Cube container</option></select><span style="flex:1"></span><button class="link" id="resetV">Reset to defaults</button></div>
+<p class="note">The figures are typical UAE values to start with; replace them with your own vehicles' deck sizes and payloads. "Max cargo height" is the load height above the deck. Untick "Use" to leave a vehicle out. "Cost / trip" is optional: fill it in to compare plans by cost and to rank by "Lowest cost".</p>
+<p class="note">Container presets use the inside dimensions and max payload that Hapag-Lloyd publishes for its standard containers. They are typical values: always check your container's data plate, and remember that road weight limits can be lower than the container's payload.</p>
+</details>
+</div></section>
+
+<section class="band resband" id="resband"><div class="wrap">
+<h2>Plan</h2>
 <aside class="res" id="res" aria-live="polite"></aside>
 </div></section>
 
@@ -313,15 +332,6 @@ button.link:hover{color:var(--red)}
 </div>
 </div></section>
 
-<section class="band vband"><div class="wrap">
-<details class="more" id="vDet" style="border:0;margin:0;padding:0"><summary><h2 style="margin:0">Vehicles</h2><span class="cnt" id="vCount"></span></summary>
-<div class="scroll"><table class="ed" id="vtab"></table></div>
-<div class="row presetrow"><button id="addV">+ Add vehicle type</button><select id="presetSel" aria-label="Add a container preset"><option value="">+ Add container preset…</option><option value="20">20 ft container</option><option value="40">40 ft container</option><option value="40hc">40 ft High Cube container</option></select><span style="flex:1"></span><button class="link" id="resetV">Reset to defaults</button></div>
-<p class="note">The figures are typical UAE values to start with; replace them with your own vehicles' deck sizes and payloads. "Max cargo height" is the load height above the deck. Untick "Use" to leave a vehicle out. "Cost / trip" is optional: fill it in to compare plans by cost and to rank by "Lowest cost".</p>
-<p class="note">Container presets use the inside dimensions and max payload that Hapag-Lloyd publishes for its standard containers. They are typical values: always check your container's data plate, and remember that road weight limits can be lower than the container's payload.</p>
-</details>
-</div></section>
-
 <footer class="band" style="padding-top:16px;padding-bottom:24px"><div class="wrap note" style="margin:0">Transport Planner · Your data stays on this device · <a href="privacy.html" style="color:inherit">Privacy policy</a></div></footer>
 
 <div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="gcard">
@@ -329,8 +339,8 @@ button.link:hover{color:var(--red)}
 <p class="note" style="margin:0">Work out how many vehicles your cargo needs and how to load each one.</p>
 <ol class="gsteps">
 <li><div><b>Add cargo</b><span>Tap "+ Add item" and enter size, weight and quantity, or paste rows from Excel.</span></div></li>
-<li><div><b>Check vehicles</b><span>Open "Vehicles" at the bottom and set your own trucks' deck sizes and payloads. Costs are optional.</span></div></li>
-<li><div><b>See the plan</b><span>The result shows the vehicles needed, and each load is drawn in 2D and 3D. Print or share it from there.</span></div></li>
+<li><div><b>Check vehicles</b><span>Open "Vehicles" below the cargo list and set your own trucks' deck sizes and payloads. Costs are optional.</span></div></li>
+<li><div><b>See the plan</b><span>The plan at the end shows the vehicles needed, and each load is drawn in 2D and 3D. Print or share it from there.</span></div></li>
 </ol>
 <div class="row"><button class="pri" id="gClose">Start planning</button><button id="gExample">Load example job</button></div>
 <p class="note" style="margin-top:10px">You can open this guide again with the "? Help" button at the top.</p>
