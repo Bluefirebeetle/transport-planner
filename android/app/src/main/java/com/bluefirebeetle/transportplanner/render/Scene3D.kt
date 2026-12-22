@@ -55,7 +55,7 @@ class Scene3D(private val load: Planner.Load, items: List<Planner.Item>) {
     init {
         val dh = 0.12
         boxes.add(Box(v.L / 2, -dh / 2, v.W / 2, v.L, dh, v.W, 0.0, false, 0xFF7D878F.toInt()))
-        boxes.add(Box(-cabL / 2 - 0.15, cabH / 2 - dh, v.W / 2, cabL, cabH, v.W * 0.94, 0.0, false, 0xFF2B3238.toInt()))
+        boxes.add(Box(-cabL / 2 - 0.15, cabH / 2 - dh, v.W / 2, cabL, cabH, v.W * 0.94, 0.0, false, 0xFF465059.toInt()))
         boxes.add(Box(-0.13, cabH * 0.72 - dh, v.W / 2, 0.05, cabH * 0.45, v.W * 0.8, 0.0, false, 0xFF9FC3D9.toInt(), false))
         for (p in load.all()) {
             val it = items[p.i]
