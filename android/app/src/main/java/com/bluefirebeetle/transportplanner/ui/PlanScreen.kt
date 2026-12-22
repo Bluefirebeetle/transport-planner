@@ -402,6 +402,9 @@ fun View3DScreen(plan: PlanView, start: Int, onDismiss: () -> Unit) {
                 val scene = remember(lv) { Scene3D(lv.load, plan.items) }
                 var tick by remember { mutableIntStateOf(0) }
                 var fitted by remember(lv) { mutableStateOf(false) }
+                // fewer pixels while turning keeps it smooth; full detail a moment after the finger stops
+                var moving by remember { mutableStateOf(false) }
+                androidx.compose.runtime.LaunchedEffect(tick) { kotlinx.coroutines.delay(180); moving = false }
                 val bg = MaterialTheme.colorScheme.surfaceContainer.toArgb()
                 val frame = MaterialTheme.colorScheme.outline.toArgb()
                 val dp = LocalDensity.current.density
@@ -413,6 +416,7 @@ fun View3DScreen(plan: PlanView, start: Int, onDismiss: () -> Unit) {
                                 detectTransformGestures { _, pan, zoom, _ ->
                                     scene.rotate(-pan.x * 0.008, pan.y * 0.008)
                                     if (zoom != 1f) scene.zoom(zoom.toDouble())
+                                    moving = true
                                     tick++
                                 }
                             }
@@ -422,7 +426,8 @@ fun View3DScreen(plan: PlanView, start: Int, onDismiss: () -> Unit) {
                     ) {
                         if (tick < 0) return@Canvas
                         if (!fitted) { scene.fit(size.width.toDouble() / size.height); fitted = true }
-                        drawIntoCanvas { scene.draw(it.nativeCanvas, size.width, size.height, dp, bg, frame) }
+                        val q = if (moving) 0.5f else 1f
+                        drawIntoCanvas { scene.draw(it.nativeCanvas, size.width, size.height, dp, bg, frame, q) }
                     }
                 }
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

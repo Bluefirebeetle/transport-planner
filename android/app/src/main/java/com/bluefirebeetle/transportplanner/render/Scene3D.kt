@@ -1,9 +1,9 @@
 package com.bluefirebeetle.transportplanner.render
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import com.bluefirebeetle.transportplanner.engine.Planner
 import kotlin.math.abs
 import kotlin.math.asin
@@ -131,63 +131,132 @@ class Scene3D(private val load: Planner.Load, items: List<Planner.Item>) {
         return doubleArrayOf(dot(d, cam[1]), dot(d, cam[2]), dot(d, cam[3]))
     }
 
-    private class Face(val pts: FloatArray, val depth: Double, val color: Int, val outline: Boolean)
+    /* ---------- depth-buffer renderer: every pixel keeps the nearest surface ---------- */
+    private var bmp: Bitmap? = null
+    private var color = IntArray(0)
+    private var depth = FloatArray(0)
+    private var bw = 0
+    private var bh = 0
 
-    fun draw(c: Canvas, w: Float, h: Float, dp: Float, background: Int, frameColor: Int) {
-        c.drawRect(0f, 0f, w, h, Paint().apply { color = background })
+    /**
+     * Draw the scene. [quality] below 1 renders fewer pixels (used while the user is turning the model)
+     * and is scaled up smoothly.
+     */
+    fun draw(c: Canvas, w: Float, h: Float, dp: Float, background: Int, frameColor: Int, quality: Float = 1f) {
+        val W = max(1, (w * quality).toInt())
+        val H = max(1, (h * quality).toInt())
+        if (W != bw || H != bh || bmp == null) {
+            bw = W; bh = H
+            bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+            color = IntArray(W * H); depth = FloatArray(W * H)
+        }
+        java.util.Arrays.fill(color, background or 0xFF000000.toInt())
+        java.util.Arrays.fill(depth, 0f) // depth holds 1/z: 0 = infinitely far
         val cam = camera()
-        val focal = (h / 2) / tan(fov / 2)
-        val cxs = w / 2
-        val cys = h / 2
+        val focal = (H / 2.0) / tan(fov / 2)
+        val cxs = W / 2.0
+        val cys = H / 2.0
+        val near = 0.05
         val light = norm(doubleArrayOf(-0.35, 0.85, 0.45))
-        val faces = ArrayList<Face>()
         val quads = arrayOf(intArrayOf(0, 2, 6, 4), intArrayOf(1, 5, 7, 3), intArrayOf(0, 4, 5, 1), intArrayOf(2, 3, 7, 6), intArrayOf(0, 1, 3, 2), intArrayOf(4, 6, 7, 5))
+        val edges = arrayOf(intArrayOf(0, 1), intArrayOf(2, 3), intArrayOf(4, 5), intArrayOf(6, 7), intArrayOf(0, 2), intArrayOf(1, 3), intArrayOf(4, 6), intArrayOf(5, 7), intArrayOf(0, 4), intArrayOf(1, 5), intArrayOf(2, 6), intArrayOf(3, 7))
+        val px = DoubleArray(8); val py = DoubleArray(8); val pz = DoubleArray(8); val ok = BooleanArray(8)
+        val edgeColor = 0xFF15181B.toInt()
+        val thick = quality >= 0.99f && dp >= 2f
+
+        fun project(p: DoubleArray, i: Int) {
+            val q = toCam(cam, p)
+            ok[i] = q[2] > near
+            if (ok[i]) { px[i] = cxs + q[0] / q[2] * focal; py[i] = cys - q[1] / q[2] * focal; pz[i] = 1.0 / q[2] }
+        }
+
+        // solid faces
         for (b in boxes) {
-            val proj = Array(8) { toCam(cam, b.corners[it]) }
+            for (k in 0 until 8) project(b.corners[k], k)
             for (q in quads) {
+                if (!ok[q[0]] || !ok[q[1]] || !ok[q[2]] || !ok[q[3]]) continue
                 var fx = 0.0; var fy = 0.0; var fz = 0.0
                 for (k in q) { fx += b.corners[k][0]; fy += b.corners[k][1]; fz += b.corners[k][2] }
                 fx /= 4; fy /= 4; fz /= 4
                 val nrm = norm(doubleArrayOf(fx - b.cx, fy - b.cy, fz - b.cz))
-                val tc = doubleArrayOf(cam[0][0] - fx, cam[0][1] - fy, cam[0][2] - fz)
-                if (dot(nrm, tc) <= 0) continue
-                if (q.any { proj[it][2] <= 0.05 }) continue
-                val pts = FloatArray(8)
-                for ((j, k) in q.withIndex()) {
-                    pts[j * 2] = (cxs + proj[k][0] / proj[k][2] * focal).toFloat()
-                    pts[j * 2 + 1] = (cys - proj[k][1] / proj[k][2] * focal).toFloat()
-                }
-                val shade = 0.6 + 0.4 * max(0.0, dot(nrm, light))
-                faces.add(Face(pts, sqrt(dot(tc, tc)), shadeColor(b.color, shade), b.outline))
+                if (dot(nrm, doubleArrayOf(cam[0][0] - fx, cam[0][1] - fy, cam[0][2] - fz)) <= 0) continue
+                val col = shadeColor(b.color, 0.6 + 0.4 * max(0.0, dot(nrm, light)))
+                tri(px[q[0]], py[q[0]], pz[q[0]], px[q[1]], py[q[1]], pz[q[1]], px[q[2]], py[q[2]], pz[q[2]], col)
+                tri(px[q[0]], py[q[0]], pz[q[0]], px[q[2]], py[q[2]], pz[q[2]], px[q[3]], py[q[3]], pz[q[3]], col)
             }
         }
-        faces.sortByDescending { it.depth }
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; color = 0xFF111111.toInt(); strokeWidth = 0.8f * dp; alpha = 200
+        // box edges, hidden where something is in front
+        for (b in boxes) {
+            if (!b.outline) continue
+            for (k in 0 until 8) project(b.corners[k], k)
+            for (e in edges) {
+                if (ok[e[0]] && ok[e[1]]) line(px[e[0]], py[e[0]], pz[e[0]], px[e[1]], py[e[1]], pz[e[1]], edgeColor, 1f, thick)
+            }
         }
-        val path = Path()
-        for (f in faces) {
-            path.reset()
-            path.moveTo(f.pts[0], f.pts[1]); path.lineTo(f.pts[2], f.pts[3]); path.lineTo(f.pts[4], f.pts[5]); path.lineTo(f.pts[6], f.pts[7]); path.close()
-            fill.color = f.color
-            c.drawPath(path, fill)
-            if (f.outline) c.drawPath(path, edge)
-        }
-        // max cargo height frame
-        val fr = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = frameColor; strokeWidth = 1f * dp; alpha = 150 }
-        val corners = ArrayList<DoubleArray>()
-        for (c8 in 0 until 8) corners.add(doubleArrayOf(if (c8 and 1 != 0) v.L else 0.0, if (c8 and 2 != 0) v.H else 0.0, if (c8 and 4 != 0) v.W else 0.0))
-        val edges = arrayOf(intArrayOf(0, 1), intArrayOf(2, 3), intArrayOf(4, 5), intArrayOf(6, 7), intArrayOf(0, 2), intArrayOf(1, 3), intArrayOf(4, 6), intArrayOf(5, 7), intArrayOf(0, 4), intArrayOf(1, 5), intArrayOf(2, 6), intArrayOf(3, 7))
-        val pc = corners.map { toCam(cam, it) }
+        // max cargo height frame, hidden behind solid things
+        val fc = Array(8) { c8 -> doubleArrayOf(if (c8 and 1 != 0) v.L else 0.0, if (c8 and 2 != 0) v.H else 0.0, if (c8 and 4 != 0) v.W else 0.0) }
+        for (k in 0 until 8) project(fc[k], k)
         for (e in edges) {
-            val a = pc[e[0]]; val b = pc[e[1]]
-            if (a[2] <= 0.05 || b[2] <= 0.05) continue
-            c.drawLine(
-                (cxs + a[0] / a[2] * focal).toFloat(), (cys - a[1] / a[2] * focal).toFloat(),
-                (cxs + b[0] / b[2] * focal).toFloat(), (cys - b[1] / b[2] * focal).toFloat(), fr,
-            )
+            if (ok[e[0]] && ok[e[1]]) line(px[e[0]], py[e[0]], pz[e[0]], px[e[1]], py[e[1]], pz[e[1]], frameColor, 0.65f, false)
         }
+        val out = bmp!!
+        out.setPixels(color, 0, W, 0, 0, W, H)
+        c.drawBitmap(out, null, android.graphics.RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+    }
+
+    /** Filled triangle with depth test (z values are 1/distance, so bigger = nearer). */
+    private fun tri(x0: Double, y0: Double, z0: Double, x1: Double, y1: Double, z1: Double, x2: Double, y2: Double, z2: Double, col: Int) {
+        val area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+        if (abs(area) < 1e-9) return
+        val minX = max(0, kotlin.math.floor(min(x0, min(x1, x2))).toInt())
+        val maxX = min(bw - 1, kotlin.math.ceil(max(x0, max(x1, x2))).toInt())
+        val minY = max(0, kotlin.math.floor(min(y0, min(y1, y2))).toInt())
+        val maxY = min(bh - 1, kotlin.math.ceil(max(y0, max(y1, y2))).toInt())
+        if (minX > maxX || minY > maxY) return
+        val inv = 1.0 / area
+        for (yy in minY..maxY) {
+            val sy = yy + 0.5
+            var idx = yy * bw + minX
+            for (xx in minX..maxX) {
+                val sx = xx + 0.5
+                val w0 = ((x1 - sx) * (y2 - sy) - (x2 - sx) * (y1 - sy)) * inv
+                val w1 = ((x2 - sx) * (y0 - sy) - (x0 - sx) * (y2 - sy)) * inv
+                val w2 = 1.0 - w0 - w1
+                if (w0 >= -1e-7 && w1 >= -1e-7 && w2 >= -1e-7) {
+                    val z = (w0 * z0 + w1 * z1 + w2 * z2).toFloat()
+                    if (z > depth[idx]) { depth[idx] = z; color[idx] = col }
+                }
+                idx++
+            }
+        }
+    }
+
+    /** Line with depth test; [mix] = how strongly the line colour covers what is below. */
+    private fun line(x0: Double, y0: Double, z0: Double, x1: Double, y1: Double, z1: Double, col: Int, mix: Float, thick: Boolean) {
+        val steps = max(1, kotlin.math.ceil(max(abs(x1 - x0), abs(y1 - y0))).toInt())
+        for (s in 0..steps) {
+            val t = s.toDouble() / steps
+            val x = (x0 + (x1 - x0) * t).toInt()
+            val y = (y0 + (y1 - y0) * t).toInt()
+            val z = (z0 + (z1 - z0) * t).toFloat()
+            plot(x, y, z, col, mix)
+            if (thick) { plot(x + 1, y, z, col, mix); plot(x, y + 1, z, col, mix) }
+        }
+    }
+
+    private fun plot(x: Int, y: Int, z: Float, col: Int, mix: Float) {
+        if (x < 0 || y < 0 || x >= bw || y >= bh) return
+        val i = y * bw + x
+        // small allowance so an edge is not hidden by the face it belongs to
+        if (z * 1.004f < depth[i]) return
+        color[i] = if (mix >= 1f) col else blend(color[i], col, mix)
+    }
+
+    private fun blend(a: Int, b: Int, k: Float): Int {
+        val r = (Color.red(a) * (1 - k) + Color.red(b) * k).toInt()
+        val g = (Color.green(a) * (1 - k) + Color.green(b) * k).toInt()
+        val bl = (Color.blue(a) * (1 - k) + Color.blue(b) * k).toInt()
+        return Color.argb(255, r, g, bl)
     }
 
     private fun shadeColor(c: Int, k: Double): Int {

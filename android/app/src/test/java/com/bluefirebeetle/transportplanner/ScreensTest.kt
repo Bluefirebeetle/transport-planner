@@ -101,6 +101,22 @@ class ScreensTest {
         }
     }
 
+    @Test fun s11_view3d_pickup_dark() {
+        val state = AppState(null).apply {
+            cargo = listOf(
+                com.bluefirebeetle.transportplanner.data.CargoItem("New item", 1.0, 120.0, 100.0, 100.0, 500.0),
+                com.bluefirebeetle.transportplanner.data.CargoItem("New item", 1.0, 120.0, 100.0, 100.0, 500.0),
+                com.bluefirebeetle.transportplanner.data.CargoItem("New item", 1.0, 120.0, 100.0, 100.0, 500.0),
+            )
+            guideSeen = true; page = 2
+        }
+        state.plan = computePlan(state.cargo, state.vehicles, state.centre, state.rankCost)
+        rule.setContent { TransportTheme(dark = true) { TransportApp(state, platform, SnackbarHostState()) } }
+        settle()
+        rule.onAllNodesWithText("3D")[0].performClick(); settle()
+        shot("11_view3d_pickup_dark")
+    }
+
     @Test fun s09_cargo_dark() {
         val state = example(0)
         state.plan = computePlan(state.cargo, state.vehicles, state.centre, state.rankCost)
