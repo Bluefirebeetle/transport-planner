@@ -72,6 +72,13 @@ class AppState(private val store: Store?) {
     var logo by mutableStateOf<Bitmap?>(null)
     var plan by mutableStateOf<PlanView?>(null)
 
+    /* import screen */
+    var showImport by mutableStateOf(false)
+    var importSession by mutableStateOf<ImportSession?>(null)
+    var importBusy by mutableStateOf(false)
+    var importBusyText by mutableStateOf("")
+    var importError by mutableStateOf<String?>(null)
+
     init {
         store?.loadState()?.let {
             cargo = it.cargo; vehicles = it.vehicles; job = it.job; centre = it.centre; rankCost = it.rankCost

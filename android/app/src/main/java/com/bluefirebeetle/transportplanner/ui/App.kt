@@ -49,14 +49,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bluefirebeetle.transportplanner.AppState
 import com.bluefirebeetle.transportplanner.computePlan
-import com.bluefirebeetle.transportplanner.data.parsePaste
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Things only the Android activity can do (files, sharing, printing). */
-interface Platform {
+interface Platform : ImportSources {
     fun copyText(text: String)
     fun shareText(text: String)
     fun printPdf()
@@ -75,7 +74,6 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
     var editItem by remember { mutableStateOf<Int?>(null) }
     var editVehicle by remember { mutableStateOf<Int?>(null) }
     var angleFor by remember { mutableStateOf<Int?>(null) }
-    var showPaste by remember { mutableStateOf(false) }
     var showJobs by remember { mutableStateOf(false) }
     var showCompany by remember { mutableStateOf(false) }
     var show3D by remember { mutableStateOf<Int?>(null) }
@@ -134,7 +132,7 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
                             DropdownMenuItem(text = { Text("Company name and logo") }, onClick = { menu = false; showCompany = true })
                             DropdownMenuItem(text = { Text("Start a new job") }, onClick = { menu = false; undoable("New job started") { state.newJob() }; state.page = 0 })
                             DropdownMenuItem(text = { Text("Load example job") }, onClick = { menu = false; loadExample() })
-                            DropdownMenuItem(text = { Text("Paste cargo from Excel") }, onClick = { menu = false; showPaste = true })
+                            DropdownMenuItem(text = { Text("Import cargo (Excel, picture, file)") }, onClick = { menu = false; state.importError = null; state.showImport = true })
                         }
                     }
                 },
@@ -183,7 +181,7 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
                 onEdit = { editItem = it },
                 onAdd = { editItem = state.addItem() },
                 onDelete = { i -> undoable("Removed \"${state.cargo[i].d}\"") { state.removeItem(i) } },
-                onPaste = { showPaste = true },
+                onPaste = { state.importError = null; state.showImport = true },
                 onExample = { loadExample() },
                 onClear = { undoable("Cleared ${state.cargo.size} items") { state.cargo = emptyList() } },
                 onSaveJob = {
@@ -239,19 +237,16 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
             onRemove = { editVehicle = null; undoable("Removed \"${v.name}\"") { state.removeVehicle(i) } },
         )
     }
-    if (showPaste) PasteDialog(
-        onAdd = { text, replace ->
-            val rows = parsePaste(text)
-            if (rows.isEmpty()) tell("No rows found. Each row needs at least 6 columns.")
-            else {
-                undoable("${if (replace) "Replaced the list with" else "Added"} ${rows.size} row${if (rows.size > 1) "s" else ""}") {
-                    state.cargo = if (replace) rows else state.cargo + rows
-                }
-                showPaste = false
-                state.page = 0
+    if (state.showImport) ImportScreen(
+        state, platform,
+        onAdd = { replace ->
+            val items = state.importSession?.items() ?: emptyList()
+            undoable("${if (replace) "Replaced the list with" else "Added"} ${items.size} item${if (items.size == 1) "" else "s"}") {
+                state.cargo = if (replace) items else state.cargo + items
             }
+            state.importSession = null; state.showImport = false; state.page = 0
         },
-        onDismiss = { showPaste = false },
+        onClose = { state.importSession = null; state.showImport = false },
     )
     if (showJobs) JobsSheet(
         state.jobs, state.job.id,

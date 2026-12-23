@@ -107,7 +107,7 @@ fun CargoScreen(
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More cargo actions") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Paste from Excel") }, leadingIcon = { Icon(AppIcons.Paste, null) }, onClick = { menu = false; onPaste() })
+                        DropdownMenuItem(text = { Text("Import from Excel, picture or file") }, leadingIcon = { Icon(AppIcons.Paste, null) }, onClick = { menu = false; onPaste() })
                         DropdownMenuItem(text = { Text("Load example job") }, leadingIcon = { Icon(AppIcons.Cargo, null) }, onClick = { menu = false; onExample() })
                         if (state.cargo.isNotEmpty()) DropdownMenuItem(text = { Text("Clear list") }, leadingIcon = { Icon(Icons.Filled.Close, null) }, onClick = { menu = false; onClear() })
                     }
@@ -165,8 +165,8 @@ private fun EmptyCargo(onAdd: () -> Unit, onPaste: () -> Unit, onExample: () -> 
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Add, null); Spacer(Modifier.width(6.dp)); Text("Add first item") }
-            OutlinedButton(onClick = onExample, modifier = Modifier.fillMaxWidth()) { Text("Load example job") }
-            TextButton(onClick = onPaste) { Text("Paste rows from Excel") }
+            OutlinedButton(onClick = onPaste, modifier = Modifier.fillMaxWidth()) { Icon(AppIcons.Paste, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Import from Excel or a picture") }
+            TextButton(onClick = onExample) { Text("Load example job") }
         }
     }
 }

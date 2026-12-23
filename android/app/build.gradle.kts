@@ -65,6 +65,8 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
+    // Reads text in pictures on the phone itself (no internet needed)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 
     // Screen previews rendered on GitHub (not part of the app)
     testImplementation(composeBom)

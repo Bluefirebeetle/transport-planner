@@ -40,6 +40,11 @@ class ScreensTest {
         override fun exportJobs() {}
         override fun importJobs() {}
         override fun pickLogo() {}
+        override fun pasteFromClipboard() {}
+        override fun pickPicture() {}
+        override fun takePhoto() {}
+        override fun pickFile() {}
+        override fun useText(text: String) {}
     }
 
     private fun show(state: AppState) {
@@ -122,5 +127,26 @@ class ScreensTest {
         state.plan = computePlan(state.cargo, state.vehicles, state.centre, state.rankCost)
         rule.setContent { TransportTheme(dark = true) { TransportApp(state, platform, SnackbarHostState()) } }
         settle(); shot("09_cargo_dark")
+    }
+
+    @Test fun s12_import_sources() {
+        show(AppState(null).apply { guideSeen = true; showImport = true })
+        shot("12_import_sources")
+    }
+
+    @Test fun s13_import_review() {
+        val text = "Packing list\n\nS.No\tDescription\tQty\tL x W x H (mm)\tGross Wt (kg)\tStackable\n" +
+            "1\tGearbox crate\t2\t2400x1500x1600\t3200\tNo\n" +
+            "2\tSpare parts case\t6\t1200x800x900\t410\tYes\n" +
+            "3\tControl panel\t1\t2000x800x\t650\tNo\n" +
+            "\tTotal\t9\t\t9,510\t\n"
+        val state = AppState(null).apply {
+            guideSeen = true; showImport = true
+            importSession = ImportSession(com.bluefirebeetle.transportplanner.engine.TableImport.parseDelimited(text), "picture")
+        }
+        show(state)
+        shot("13_import_review")
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Use a different source")); settle()
+        shot("14_import_review_rows")
     }
 }

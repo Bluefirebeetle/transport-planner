@@ -93,6 +93,26 @@ object AppIcons {
         }
     }
 
+    /** A picture (mountains in a frame). */
+    val Picture: ImageVector = materialIcon(name = "TP.Picture") {
+        materialPath(pathFillType = PathFillType.EvenOdd) {
+            moveTo(3f, 4f); lineTo(21f, 4f); lineTo(21f, 20f); lineTo(3f, 20f); close()
+            moveTo(5f, 6f); lineTo(19f, 6f); lineTo(19f, 18f); lineTo(5f, 18f); close()
+        }
+        materialPath {
+            moveTo(6f, 17f); lineTo(10f, 11f); lineTo(13f, 15f); lineTo(15f, 12.5f); lineTo(18f, 17f); close()
+            moveTo(14.5f, 9f); arcToRelative(1.5f, 1.5f, 0f, true, true, 3f, 0f); arcToRelative(1.5f, 1.5f, 0f, true, true, -3f, 0f); close()
+        }
+    }
+
+    /** A camera. */
+    val Camera: ImageVector = materialIcon(name = "TP.Camera") {
+        materialPath(pathFillType = PathFillType.EvenOdd) {
+            moveTo(2f, 7f); lineTo(7f, 7f); lineTo(9f, 4f); lineTo(15f, 4f); lineTo(17f, 7f); lineTo(22f, 7f); lineTo(22f, 20f); lineTo(2f, 20f); close()
+            moveTo(8f, 13f); arcToRelative(4f, 4f, 0f, true, true, 8f, 0f); arcToRelative(4f, 4f, 0f, true, true, -8f, 0f); close()
+        }
+    }
+
     /** Clipboard: paste. */
     val Paste: ImageVector = materialIcon(name = "TP.Paste") {
         materialPath(pathFillType = PathFillType.EvenOdd) {
