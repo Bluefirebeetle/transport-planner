@@ -161,6 +161,30 @@ private fun Review(s: ImportSession, onAdd: (Boolean) -> Unit, onBack: () -> Uni
             if (s.source == "picture") item {
                 Note("Read from a picture. Check the numbers: pictures can be misread. Untick or fix anything that looks wrong.", edge = MaterialTheme.colorScheme.primary)
             }
+            item { SectionTitle("Rows found") { Text("$chosen of ${rows.size} selected", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+            if (rows.isEmpty()) item {
+                Text("No cargo rows found. Check the column choices above, or go back and try another source.", style = MaterialTheme.typography.bodyMedium)
+            }
+            itemsIndexed(rows) { i, r ->
+                val on = i !in s.excluded
+                Card(
+                    onClick = { s.excluded = if (on) s.excluded + i else s.excluded - i },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                ) {
+                    Row(Modifier.padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = on, onCheckedChange = { c -> s.excluded = if (c) s.excluded - i else s.excluded + i })
+                        Column(Modifier.weight(1f)) {
+                            Text(r.d, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                "${fmt(r.q)} × ${fmt(r.l, 1)}×${fmt(r.w, 1)}×${fmt(r.h, 1)} cm · ${fmt(r.kg, 1)} kg" + if (r.st) " · stackable" else "",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (r.problems.isNotEmpty()) Text(r.problems.joinToString(", ").replaceFirstChar { it.uppercase() } + " — you can fix it after adding", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+            item { SectionTitle("If something looks wrong") }
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -192,29 +216,6 @@ private fun Review(s: ImportSession, onAdd: (Boolean) -> Unit, onBack: () -> Uni
                         for (k in 0 until s.columns) {
                             if (k > 0) HorizontalDivider()
                             ColumnRow(k, s.sample(k), s.fields[k]) { s.setField(k, it) }
-                        }
-                    }
-                }
-            }
-            item { SectionTitle("Rows found") { Text("$chosen of ${rows.size} selected", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
-            if (rows.isEmpty()) item {
-                Text("No cargo rows found. Check the column choices above, or go back and try another source.", style = MaterialTheme.typography.bodyMedium)
-            }
-            itemsIndexed(rows) { i, r ->
-                val on = i !in s.excluded
-                Card(
-                    onClick = { s.excluded = if (on) s.excluded + i else s.excluded - i },
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-                ) {
-                    Row(Modifier.padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = on, onCheckedChange = { c -> s.excluded = if (c) s.excluded - i else s.excluded + i })
-                        Column(Modifier.weight(1f)) {
-                            Text(r.d, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                "${fmt(r.q)} × ${fmt(r.l, 1)}×${fmt(r.w, 1)}×${fmt(r.h, 1)} cm · ${fmt(r.kg, 1)} kg" + if (r.st) " · stackable" else "",
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (r.problems.isNotEmpty()) Text(r.problems.joinToString(", ").replaceFirstChar { it.uppercase() } + " — you can fix it after adding", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }

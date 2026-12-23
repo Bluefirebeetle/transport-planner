@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -146,7 +147,7 @@ class ScreensTest {
         }
         show(state)
         shot("13_import_review")
-        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Use a different source")); settle()
+        rule.onAllNodes(hasScrollToIndexAction()).onLast().performScrollToNode(hasText("Use a different source")); settle()
         shot("14_import_review_rows")
     }
 }
