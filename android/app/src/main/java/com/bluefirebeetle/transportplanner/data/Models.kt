@@ -15,10 +15,11 @@ data class CargoItem(
     val w: Double = 100.0,
     val h: Double = 100.0,
     val kg: Double = 500.0,
-    val st: Boolean = false,
-    val ms: Double = 1.0,
+    // New items start stackable: 2 high, and other cargo up to their own weight may go on top.
+    val st: Boolean = true,
+    val ms: Double = 2.0,
     val rot: Boolean = true,
-    val cap: Double = 0.0,
+    val cap: Double = 500.0,
     val pf: Boolean = true,
     val pv: Boolean = false,
     val pi: Boolean = false,
@@ -135,10 +136,10 @@ val DEFAULT_VEHICLES = listOf(
 
 val EXAMPLE_CARGO = listOf(
     CargoItem("Wooden box, pump skid", 4.0, 220.0, 120.0, 140.0, 1800.0, st = false, ms = 1.0, rot = true, cap = 900.0),
-    CargoItem("Wooden pallet, spares", 12.0, 120.0, 100.0, 100.0, 450.0, st = true, ms = 2.0, rot = true),
-    CargoItem("Crate, control panel", 1.0, 600.0, 180.0, 200.0, 5200.0, st = false, ms = 1.0, rot = false),
-    CargoItem("Cable drum", 2.0, 150.0, 150.0, 120.0, 2500.0, st = false, ms = 1.0, rot = true),
-    CargoItem("Steel plate, 3.2 m wide", 2.0, 600.0, 320.0, 3.0, 4500.0, st = false, ms = 1.0, rot = false, pf = true, pi = true, ang = 45.0),
+    CargoItem("Wooden pallet, spares", 12.0, 120.0, 100.0, 100.0, 450.0, st = true, ms = 2.0, rot = true, cap = 0.0),
+    CargoItem("Crate, control panel", 1.0, 600.0, 180.0, 200.0, 5200.0, st = false, ms = 1.0, rot = false, cap = 0.0),
+    CargoItem("Cable drum", 2.0, 150.0, 150.0, 120.0, 2500.0, st = false, ms = 1.0, rot = true, cap = 0.0),
+    CargoItem("Steel plate, 3.2 m wide", 2.0, 600.0, 320.0, 3.0, 4500.0, st = false, ms = 1.0, rot = false, pf = true, pi = true, ang = 45.0, cap = 0.0),
 )
 
 /** Inside dimensions and max payload published by Hapag-Lloyd for its standard containers (typical values). */

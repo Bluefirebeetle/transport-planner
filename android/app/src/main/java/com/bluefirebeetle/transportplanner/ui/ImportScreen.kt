@@ -176,7 +176,7 @@ private fun Review(s: ImportSession, onAdd: (Boolean) -> Unit, onBack: () -> Uni
                         Column(Modifier.weight(1f)) {
                             Text(r.d, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                "${fmt(r.q)} × ${fmt(r.l, 1)}×${fmt(r.w, 1)}×${fmt(r.h, 1)} cm · ${fmt(r.kg, 1)} kg" + if (r.st) " · stackable" else "",
+                                "${fmt(r.q)} × ${fmt(r.l, 1)}×${fmt(r.w, 1)}×${fmt(r.h, 1)} cm · ${fmt(r.kg, 1)} kg" + if (r.st || !r.hasStack) " · stackable" else " · no stack",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             if (r.problems.isNotEmpty()) Text(r.problems.joinToString(", ").replaceFirstChar { it.uppercase() } + " — you can fix it after adding", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
