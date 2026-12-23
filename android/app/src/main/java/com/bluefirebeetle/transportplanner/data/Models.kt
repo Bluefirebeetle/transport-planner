@@ -15,9 +15,9 @@ data class CargoItem(
     val w: Double = 100.0,
     val h: Double = 100.0,
     val kg: Double = 500.0,
-    // New items start stackable: 2 high, and other cargo up to their own weight may go on top.
+    // New items start stackable as high as the vehicle allows (ms 0), and other cargo up to their own weight may go on top.
     val st: Boolean = true,
-    val ms: Double = 2.0,
+    val ms: Double = 0.0,
     val rot: Boolean = true,
     val cap: Double = 500.0,
     val pf: Boolean = true,

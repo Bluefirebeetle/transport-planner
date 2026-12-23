@@ -50,9 +50,9 @@ class ImportSession(val rows: List<List<String>>, val source: String) {
     fun items(): List<CargoItem> {
         val hasCap = TableImport.Field.CAP in fields
         return converted.filterIndexed { i, _ -> i !in excluded }.map {
-            // No stacking column: use the app default (stackable 2 high, other cargo on top up to its own weight).
+            // No stacking column: use the app default (stackable as high as the vehicle allows, other cargo on top up to its own weight).
             val st = if (it.hasStack) it.st else true
-            val ms = if (it.ms > 0) it.ms else if (st) 2.0 else 1.0
+            val ms = if (it.ms > 0) it.ms else if (st) 0.0 else 1.0
             val cap = if (hasCap) it.cap else if (st) it.kg else 0.0
             CargoItem(d = it.d, q = it.q, l = it.l, w = it.w, h = it.h, kg = it.kg, st = st, ms = ms, rot = it.rot, cap = cap)
         }
