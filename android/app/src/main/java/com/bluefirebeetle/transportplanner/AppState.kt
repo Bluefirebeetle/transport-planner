@@ -72,6 +72,10 @@ class AppState(private val store: Store?) {
     var logo by mutableStateOf<Bitmap?>(null)
     var plan by mutableStateOf<PlanView?>(null)
 
+    /* ads */
+    var adsReady by mutableStateOf(false)
+    var adPrivacyRequired by mutableStateOf(false)
+
     /* import screen */
     var showImport by mutableStateOf(false)
     var importSession by mutableStateOf<ImportSession?>(null)

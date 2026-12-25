@@ -56,6 +56,7 @@ import kotlinx.coroutines.withContext
 
 /** Things only the Android activity can do (files, sharing, printing). */
 interface Platform : ImportSources {
+    fun openAdPrivacy() {}
     fun copyText(text: String)
     fun shareText(text: String)
     fun printPdf()
@@ -68,7 +69,7 @@ interface Platform : ImportSources {
 private val PAGES = listOf("Cargo", "Vehicles", "Plan")
 
 @Composable
-fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) {
+fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState, banner: (@Composable () -> Unit)? = null) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var editItem by remember { mutableStateOf<Int?>(null) }
@@ -115,6 +116,7 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
 
     Scaffold(
         topBar = {
+          Column {
             TopAppBar(
                 title = {
                     Column {
@@ -133,11 +135,14 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState) 
                             DropdownMenuItem(text = { Text("Start a new job") }, onClick = { menu = false; undoable("New job started") { state.newJob() }; state.page = 0 })
                             DropdownMenuItem(text = { Text("Load example job") }, onClick = { menu = false; loadExample() })
                             DropdownMenuItem(text = { Text("Import cargo (Excel, picture, file)") }, onClick = { menu = false; state.importError = null; state.showImport = true })
+                            if (state.adPrivacyRequired) DropdownMenuItem(text = { Text("Privacy and ad choices") }, onClick = { menu = false; platform.openAdPrivacy() })
                         }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             )
+            if (banner != null && state.adsReady) banner()
+          }
         },
         bottomBar = {
             Column {

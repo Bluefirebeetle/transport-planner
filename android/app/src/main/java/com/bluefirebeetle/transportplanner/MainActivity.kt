@@ -71,13 +71,18 @@ class MainActivity : ComponentActivity(), Platform {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         state = AppState(Store(applicationContext))
+        ads = Ads(this, state)
         setContent {
             TransportTheme {
-                TransportApp(state, this, remember { snack })
+                TransportApp(state, this, remember { snack }, banner = { AdBanner() })
             }
         }
+        ads.start()
         handleShare(intent)
     }
+
+    private lateinit var ads: Ads
+    override fun openAdPrivacy() = ads.showPrivacyOptions()
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

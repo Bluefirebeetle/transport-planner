@@ -17,6 +17,10 @@ import com.bluefirebeetle.transportplanner.ui.TransportApp
 import com.bluefirebeetle.transportplanner.ui.TransportTheme
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
+import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -149,5 +153,23 @@ class ScreensTest {
         shot("13_import_review")
         rule.onAllNodes(hasScrollToIndexAction()).onLast().performScrollToNode(hasText("Use a different source")); settle()
         shot("14_import_review_rows")
+    }
+
+    @Test fun s15_banner_layout() {
+        val state = AppState(null).apply { cargo = com.bluefirebeetle.transportplanner.data.EXAMPLE_CARGO; guideSeen = true; adsReady = true }
+        state.plan = computePlan(state.cargo, state.vehicles, state.centre, state.rankCost)
+        rule.setContent {
+            com.bluefirebeetle.transportplanner.ui.TransportTheme {
+                com.bluefirebeetle.transportplanner.ui.TransportApp(state, platform, androidx.compose.material3.SnackbarHostState(), banner = {
+                    androidx.compose.foundation.layout.Box(
+                        androidx.compose.ui.Modifier.fillMaxWidth().height(50.dp)
+                            .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow),
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                    ) { androidx.compose.material3.Text("Test ad banner 320 × 50") }
+                })
+            }
+        }
+        settle()
+        shot("15_banner_layout")
     }
 }

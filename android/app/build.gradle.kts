@@ -17,6 +17,12 @@ android {
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        // Ads (IDs live in gradle.properties)
+        val admobAppId = (project.findProperty("admobAppId") as String?) ?: "ca-app-pub-3940256099942544~3347511713"
+        val admobBannerId = (project.findProperty("admobBannerId") as String?) ?: "ca-app-pub-3940256099942544/6300978111"
+        manifestPlaceholders["admobAppId"] = admobAppId
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
+        buildConfigField("boolean", "TEST_ADS", (admobBannerId.startsWith("ca-app-pub-3940256099942544")).toString())
     }
 
     signingConfigs {
@@ -68,6 +74,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
@@ -88,6 +95,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     // Reads text in pictures on the phone itself (no internet needed)
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Banner ads and Google's consent form (needed in Europe/UK)
+    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
 
     // Screen previews rendered on GitHub (not part of the app)
     testImplementation(composeBom)
