@@ -78,11 +78,17 @@ class StoreScreensTest {
         shot("2_import")
     }
 
-    @Test fun p3_plan() { show(example(2)); shot("3_plan") }
+    @Test fun p3_plan() {
+        show(example(2))
+        rule.onAllNodes(hasScrollToIndexAction())[0].performScrollToNode(hasText("Load 2")); settle()
+        shot("3_plan")
+    }
 
     @Test fun p4_view3d() {
         show(example(2))
-        rule.onAllNodesWithText("3D")[1].performClick(); settle()
+        rule.onAllNodes(hasScrollToIndexAction())[0].performScrollToNode(hasText("Load 2")); settle()
+        val n = rule.onAllNodesWithText("3D").fetchSemanticsNodes().size
+        rule.onAllNodesWithText("3D")[n - 1].performClick(); settle()
         shot("4_view3d")
     }
 
