@@ -29,22 +29,35 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
+      - name: Upload key (only if the secrets are set)
+        env:
+          KEY_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEY_B64" ]; then
+            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "UPLOAD_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          fi
       - name: Build
-        run: gradle --no-daemon --stacktrace assembleDebug
+        env:
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+        run: gradle --no-daemon --stacktrace assembleStaging bundleRelease
       - name: Publish download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk TransportPlanner.apk
-          gh release create "build-${{ github.run_number }}" TransportPlanner.apk \
+          cp app/build/outputs/apk/staging/app-staging.apk TransportPlanner.apk
+          cp app/build/outputs/bundle/release/app-release.aab TransportPlanner-release.aab
+          gh release create "build-${{ github.run_number }}" TransportPlanner.apk TransportPlanner-release.aab \
             --repo "${{ github.repository }}" \
-            --title "Transport Planner test build ${{ github.run_number }}" \
-            --notes "Test build for installing on your phone. Download TransportPlanner.apk below and open it." \
+            --title "Transport Planner build ${{ github.run_number }}" \
+            --notes "TransportPlanner.apk: install on your phone for testing (same code as the store version). TransportPlanner-release.aab: the Play Store bundle (signed only if the upload key secrets are set)." \
             --latest
       - uses: actions/upload-artifact@v4
         with:
-          name: TransportPlanner-apk
-          path: android/TransportPlanner.apk
+          name: TransportPlanner-builds
+          path: |
+            android/TransportPlanner.apk
+            android/TransportPlanner-release.aab
 
   screens:
     name: Render screens
@@ -69,7 +82,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/out
-          cp app/build/screens/* /tmp/out/ 2>/dev/null || true
+          cp -r app/build/screens/* /tmp/out/ 2>/dev/null || true
           cp -r app/build/reports/tests /tmp/out/test-report 2>/dev/null || true
           cd /tmp/out
           git init -q

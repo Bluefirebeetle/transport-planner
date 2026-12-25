@@ -27,15 +27,35 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Private Play Store upload key. Only used when the key is provided (GitHub secrets), never stored in the repo.
+        val uploadStore = System.getenv("UPLOAD_KEYSTORE_FILE")
+        if (uploadStore != null && file(uploadStore).exists()) {
+            create("upload") {
+                storeFile = file(uploadStore)
+                storePassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = "upload"
+                keyPassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("debug")
         }
+        // Play Store build: shrunk and optimised. Signed with the upload key when available, otherwise left unsigned
+        // (the bundle is then signed separately before uploading).
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("upload")
+        }
+        // Exactly the same as release, but signed with the test key so it can be installed for testing.
+        create("staging") {
+            initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
         }
     }
 
