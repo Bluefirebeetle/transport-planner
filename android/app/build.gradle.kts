@@ -93,6 +93,8 @@ dependencies {
     // Banner ads and Google's consent form (needed in Europe/UK)
     implementation("com.google.android.gms:play-services-ads:25.5.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    // The ads library brings an old Fragment; activity-result screens need 1.3+
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
 
     // Screen previews rendered on GitHub (not part of the app)
     testImplementation(composeBom)
