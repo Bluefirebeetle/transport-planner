@@ -15,6 +15,54 @@ class ImportSession(val rows: List<List<String>>, val source: String) {
     var tonnes by mutableStateOf(first.tonnes)
     val unitReason: String = first.sizeReason
     /** Rows left out; rows with no usable size start unticked. */
+    /** How the weight is given: no weight column, weight per piece, or total weight of the line. */
+    enum class Weight(val label: String) { NONE("No weight"), PIECE("Per piece"), TOTAL("Line total") }
+
+    var weight by mutableStateOf(
+        when {
+            TableImport.Field.KG_TOTAL in first.fields -> Weight.TOTAL
+            TableImport.Field.KG in first.fields -> Weight.PIECE
+            else -> Weight.NONE
+        }
+    )
+        private set
+
+    /** The column holding weights (remembered so it can be switched off and on again). */
+    private var weightCol: Int = first.fields.indexOfFirst { it == TableImport.Field.KG || it == TableImport.Field.KG_TOTAL }
+
+    /** False when "Per piece"/"Line total" was chosen but the table has no column left for it. */
+    val weightColumnFound: Boolean get() = weight == Weight.NONE || fields.any { it == TableImport.Field.KG || it == TableImport.Field.KG_TOTAL }
+
+    fun chooseWeight(w: Weight) {
+        weight = w
+        val list = fields.toMutableList()
+        val cur = list.indexOfFirst { it == TableImport.Field.KG || it == TableImport.Field.KG_TOTAL }
+        if (cur >= 0) weightCol = cur
+        if (w == Weight.NONE) { if (cur >= 0) list[cur] = TableImport.Field.IGNORE }
+        else {
+            if (weightCol < 0 || weightCol >= list.size || (list[weightCol] != TableImport.Field.IGNORE && cur < 0)) {
+                // first unused column after the size and quantity columns that holds numbers
+                weightCol = (0 until list.size).firstOrNull { list[it] == TableImport.Field.IGNORE && numeric(it) } ?: -1
+            }
+            if (weightCol >= 0) list[weightCol] = if (w == Weight.TOTAL) TableImport.Field.KG_TOTAL else TableImport.Field.KG
+        }
+        fields = list
+    }
+
+    private fun numeric(k: Int): Boolean {
+        val from = if (headerRow >= 0) headerRow + 1 else 0
+        var n = 0; var num = 0
+        for (i in from until rows.size) {
+            val c = rows[i].getOrNull(k)?.trim() ?: continue
+            if (c.isEmpty()) continue
+            n++; if (TableImport.number(c).isFinite()) num++
+        }
+        return n > 0 && num * 2 >= n
+    }
+
+    /** The column order in words, e.g. "Length · Width · Height · Qty · Weight". */
+    val orderText: String get() = fields.filter { it != TableImport.Field.IGNORE }.joinToString(" · ") { it.label }
+
     var excluded by mutableStateOf(
         TableImport.convert(rows, first).withIndex().filter { !it.value.usable() }.map { it.index }.toSet()
     )
@@ -29,7 +77,9 @@ class ImportSession(val rows: List<List<String>>, val source: String) {
         it.tonnes = tonnes
     }
 
-    val converted: List<TableImport.Row> get() = TableImport.convert(rows, guess())
+    val converted: List<TableImport.Row> get() = TableImport.convert(rows, guess()).onEach {
+        if (weight == Weight.NONE) it.problems.remove("weight missing")
+    }
 
     /** Heading text (or first value) of a column, to help the user recognise it. */
     fun sample(k: Int): String {
@@ -45,6 +95,11 @@ class ImportSession(val rows: List<List<String>>, val source: String) {
             if (f != TableImport.Field.IGNORE) for (i in list.indices) if (i != k && list[i] == f) list[i] = TableImport.Field.IGNORE
             list[k] = f
         }
+        weight = when {
+            TableImport.Field.KG_TOTAL in fields -> Weight.TOTAL
+            TableImport.Field.KG in fields -> Weight.PIECE
+            else -> Weight.NONE
+        }
     }
 
     fun items(): List<CargoItem> {
@@ -54,6 +109,7 @@ class ImportSession(val rows: List<List<String>>, val source: String) {
             val st = if (it.hasStack) it.st else true
             val ms = if (it.ms > 0) it.ms else if (st) 0.0 else 1.0
             val cap = if (hasCap) it.cap else if (st) it.kg else 0.0
+            if (weight == Weight.NONE) it.problems.remove("weight missing")
             CargoItem(d = it.d, q = it.q, l = it.l, w = it.w, h = it.h, kg = it.kg, st = st, ms = ms, rot = it.rot, cap = cap)
         }
     }

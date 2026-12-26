@@ -502,7 +502,7 @@ public final class TableImport {
         return n > 0 && text * 2 >= n;
     }
 
-    /** No heading: description = first text column; numbers in the usual order Qty, L, W, H, Weight. */
+    /** No heading: description = first text column; numbers in the default order Length, Width, Height, Qty, Weight. */
     private static void guessByContent(List<List<String>> rows, Guess g) {
         int cols = g.fields.length;
         List<Integer> numeric = new ArrayList<>();
@@ -528,8 +528,7 @@ public final class TableImport {
         if (!numeric.isEmpty() && isSerial(rows, numeric.get(0))) numeric.remove(0);
         Field[] order;
         if (hasDims) order = new Field[]{Field.QTY, Field.KG, Field.MAXSTACK, Field.CAP};
-        else if (numeric.size() == 4) order = new Field[]{Field.L, Field.W, Field.H, Field.KG};
-        else order = new Field[]{Field.QTY, Field.L, Field.W, Field.H, Field.KG, Field.MAXSTACK, Field.CAP};
+        else order = new Field[]{Field.L, Field.W, Field.H, Field.QTY, Field.KG, Field.MAXSTACK, Field.CAP};
         for (int i = 0; i < numeric.size() && i < order.length; i++) g.fields[numeric.get(i)] = order[i];
         Field[] ynOrder = {Field.STACK, Field.TURN};
         for (int i = 0; i < yn.size() && i < ynOrder.length; i++) g.fields[yn.get(i)] = ynOrder[i];

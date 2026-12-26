@@ -90,8 +90,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
-    // Reads text in pictures on the phone itself (no internet needed)
-    implementation("com.google.mlkit:text-recognition:16.0.1")
     // Banner ads and Google's consent form (needed in Europe/UK)
     implementation("com.google.android.gms:play-services-ads:25.5.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")

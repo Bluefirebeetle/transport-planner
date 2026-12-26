@@ -46,9 +46,6 @@ class ScreensTest {
         override fun importJobs() {}
         override fun pickLogo() {}
         override fun pasteFromClipboard() {}
-        override fun pickPicture() {}
-        override fun takePhoto() {}
-        override fun pickFile() {}
         override fun useText(text: String) {}
     }
 
@@ -147,7 +144,7 @@ class ScreensTest {
             "\tTotal\t9\t\t9,510\t\n"
         val state = AppState(null).apply {
             guideSeen = true; showImport = true
-            importSession = ImportSession(com.bluefirebeetle.transportplanner.engine.TableImport.parseDelimited(text), "picture")
+            importSession = ImportSession(com.bluefirebeetle.transportplanner.engine.TableImport.parseDelimited(text), "text")
         }
         show(state)
         shot("13_import_review")
@@ -171,5 +168,20 @@ class ScreensTest {
         }
         settle()
         shot("15_banner_layout")
+    }
+
+    @Test fun s16_import_plain_paste() {
+        val text = "120\t100\t90\t4\t500\n240\t150\t160\t2\t1200\n80\t60\t50\t10\t45\n"
+        val state = AppState(null).apply {
+            guideSeen = true; showImport = true
+            importSession = ImportSession(com.bluefirebeetle.transportplanner.engine.TableImport.parseDelimited(text), "text")
+        }
+        show(state)
+        shot("16_import_plain_paste")
+    }
+
+    @Test fun s17_import_start() {
+        show(AppState(null).apply { guideSeen = true; showImport = true })
+        shot("17_import_start")
     }
 }

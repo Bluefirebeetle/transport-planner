@@ -62,9 +62,6 @@ import com.bluefirebeetle.transportplanner.fmt
 /** Things the import screen asks the activity to do. */
 interface ImportSources {
     fun pasteFromClipboard()
-    fun pickPicture()
-    fun takePhoto()
-    fun pickFile()
     fun useText(text: String)
 }
 
@@ -80,7 +77,7 @@ fun ImportScreen(state: AppState, sources: ImportSources, onAdd: (replace: Boole
         Column(Modifier.navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close import") }
-                Text(if (state.importSession == null) "Import cargo" else "Check what was read", style = MaterialTheme.typography.titleLarge)
+                Text(if (state.importSession == null) "Import cargo" else "Check the pasted rows", style = MaterialTheme.typography.titleLarge)
             }
             val session = state.importSession
             when {
@@ -100,10 +97,10 @@ fun ImportScreen(state: AppState, sources: ImportSources, onAdd: (replace: Boole
 @Composable
 private fun SourcePicker(state: AppState, sources: ImportSources) {
     var text by remember { mutableStateOf("") }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(
-                "Bring in a cargo list you already have. You can check and fix everything before it is added.",
+                "Copy the cells in Excel or Google Sheets, then paste them here. You can check everything before it is added.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -116,38 +113,32 @@ private fun SourcePicker(state: AppState, sources: ImportSources) {
                 }
             }
         }
-        item { SourceCard(AppIcons.Paste, "Paste", "Cells copied in Excel or Google Sheets, or a copied picture of a table", sources::pasteFromClipboard) }
-        item { SourceCard(AppIcons.Picture, "From a picture", "A screenshot or photo of a table, from your gallery", sources::pickPicture) }
-        item { SourceCard(AppIcons.Camera, "Take a photo", "Photograph a printed packing list", sources::takePhoto) }
-        item { SourceCard(AppIcons.Folder, "From a file", "An Excel file (.xlsx) or CSV", sources::pickFile) }
         item {
-            Text("Or type or paste rows here", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+            Button(onClick = sources::pasteFromClipboard, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Icon(AppIcons.Paste, null); Spacer(Modifier.width(10.dp)); Text("Paste copied cells")
+            }
+        }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Column order", style = MaterialTheme.typography.titleSmall)
+                    Text("Length · Width · Height · Quantity", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        "Add a Weight column after Quantity if you have one; you choose per piece or line total on the next screen. " +
+                            "A description column is picked up anywhere. If your table has headings like Qty or L×W×H, they are used instead.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        item {
+            Text("Or type rows here", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
             OutlinedTextField(
                 value = text, onValueChange = { text = it },
-                placeholder = { Text("Description, Qty, L, W, H, Weight…") },
+                placeholder = { Text("120  100  90  4\n240  150  160  2") },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp).padding(top = 6.dp),
             )
-            Button(onClick = { sources.useText(text) }, enabled = text.isNotBlank(), modifier = Modifier.padding(top = 8.dp)) { Text("Read these rows") }
-        }
-        item {
-            Note("Tip: you can also share a picture or an Excel file from WhatsApp, Gallery or Files straight to Transport Planner.")
-        }
-        item {
-            Note("Pictures are read on this phone; nothing is uploaded. Clear, straight pictures with dark text read best.")
-        }
-    }
-}
-
-@Composable
-private fun SourceCard(icon: ImageVector, title: String, text: String, onClick: () -> Unit) {
-    Card(onClick = onClick, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            OutlinedButton(onClick = { sources.useText(text) }, enabled = text.isNotBlank(), modifier = Modifier.padding(top = 8.dp)) { Text("Read these rows") }
         }
     }
 }
@@ -158,8 +149,26 @@ private fun Review(s: ImportSession, onAdd: (Boolean) -> Unit, onBack: () -> Uni
     val chosen = rows.indices.count { it !in s.excluded }
     Column(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (s.source == "picture") item {
-                Note("Read from a picture. Check the numbers: pictures can be misread. Untick or fix anything that looks wrong.", edge = MaterialTheme.colorScheme.primary)
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Columns read as", style = MaterialTheme.typography.labelLarge)
+                        Text(s.orderText.ifBlank { "Nothing recognised" }, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Text("Weight", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+                        val modes = ImportSession.Weight.values()
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                            modes.forEachIndexed { i, m ->
+                                SegmentedButton(selected = s.weight == m, onClick = { s.chooseWeight(m) }, shape = SegmentedButtonDefaults.itemShape(i, modes.size)) { Text(m.label, maxLines = 1) }
+                            }
+                        }
+                        if (!s.weightColumnFound) Text("No weight column found in the pasted cells. Add weights to the items after adding.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        if (s.weight != ImportSession.Weight.NONE) SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                            SegmentedButton(selected = !s.tonnes, onClick = { s.tonnes = false }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("kg") }
+                            SegmentedButton(selected = s.tonnes, onClick = { s.tonnes = true }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("tonnes") }
+                        }
+                        if (s.weight == ImportSession.Weight.NONE) Text("Items are added without weight; you can add it per item.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
             item { SectionTitle("Rows found") { Text("$chosen of ${rows.size} selected", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
             if (rows.isEmpty()) item {
@@ -176,7 +185,7 @@ private fun Review(s: ImportSession, onAdd: (Boolean) -> Unit, onBack: () -> Uni
                         Column(Modifier.weight(1f)) {
                             Text(r.d, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                "${fmt(r.q)} × ${fmt(r.l, 1)}×${fmt(r.w, 1)}×${fmt(r.h, 1)} cm · ${fmt(r.kg, 1)} kg" + if (r.st || !r.hasStack) " · stackable" else " · no stack",
+                                "${fmt(r.q)} × ${fmt(r.l, 1)}×${fmt(r.w, 1)}×${fmt(r.h, 1)} cm" + (if (s.weight != ImportSession.Weight.NONE) " · ${fmt(r.kg, 1)} kg" else "") + if (r.st || !r.hasStack) " · stackable" else " · no stack",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             if (r.problems.isNotEmpty()) Text(r.problems.joinToString(", ").replaceFirstChar { it.uppercase() } + " — you can fix it after adding", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -201,11 +210,6 @@ private fun Review(s: ImportSession, onAdd: (Boolean) -> Unit, onBack: () -> Uni
                             }
                         }
                         if (s.unitReason.isNotEmpty()) Text("Guessed: ${s.unitReason}.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("Weights are in", style = MaterialTheme.typography.labelLarge)
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                            SegmentedButton(selected = !s.tonnes, onClick = { s.tonnes = false }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("kg") }
-                            SegmentedButton(selected = s.tonnes, onClick = { s.tonnes = true }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("tonnes") }
-                        }
                     }
                 }
             }

@@ -40,9 +40,6 @@ class StoreScreensTest {
         override fun importJobs() {}
         override fun pickLogo() {}
         override fun pasteFromClipboard() {}
-        override fun pickPicture() {}
-        override fun takePhoto() {}
-        override fun pickFile() {}
         override fun useText(text: String) {}
     }
 
@@ -73,7 +70,7 @@ class StoreScreensTest {
             "4\tPipe bundle\t3\t6000x600x500\t1450\tYes\n"
         show(AppState(null).apply {
             guideSeen = true; showImport = true
-            importSession = ImportSession(TableImport.parseDelimited(text), "picture")
+            importSession = ImportSession(TableImport.parseDelimited(text), "text")
         })
         shot("2_import")
     }

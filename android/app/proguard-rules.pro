@@ -7,4 +7,3 @@
 
 # ML Kit / Play services ship their own rules; silence warnings from optional parts.
 -dontwarn com.google.android.gms.**
--dontwarn com.google.mlkit.**
