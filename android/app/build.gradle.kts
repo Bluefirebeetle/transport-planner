@@ -11,7 +11,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.bluefirebeetle.transportplanner"
+        applicationId = "com.bluefirebeetle.camelo"
         minSdk = 26
         targetSdk = 36
         versionCode = buildNumber

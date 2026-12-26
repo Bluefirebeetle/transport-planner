@@ -120,7 +120,7 @@ fun TransportApp(state: AppState, platform: Platform, snack: SnackbarHostState, 
             TopAppBar(
                 title = {
                     Column {
-                        Text("Transport Planner", maxLines = 1)
+                        Text("Camelo", maxLines = 1)
                         val sub = state.job.name.ifBlank { "Step ${state.page + 1} of 3 · ${PAGES[state.page]}" }
                         Text(sub, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }

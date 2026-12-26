@@ -229,7 +229,7 @@ object PdfExport {
     }
 
     private fun finishFooter(c: Canvas, n: Int, p: Paint) {
-        c.drawText("Transport Planner  ·  page $n", M, PH - 22f, p)
+        c.drawText("Camelo  ·  page $n", M, PH - 22f, p)
     }
 
     private fun ellipsize(s: String, p: Paint, w: Float): String {

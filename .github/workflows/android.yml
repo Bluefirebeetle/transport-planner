@@ -45,19 +45,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/staging/app-staging.apk TransportPlanner.apk
-          cp app/build/outputs/bundle/release/app-release.aab TransportPlanner-release.aab
-          gh release create "build-${{ github.run_number }}" TransportPlanner.apk TransportPlanner-release.aab \
+          cp app/build/outputs/apk/staging/app-staging.apk Camelo.apk
+          cp app/build/outputs/bundle/release/app-release.aab Camelo-release.aab
+          gh release create "build-${{ github.run_number }}" Camelo.apk Camelo-release.aab \
             --repo "${{ github.repository }}" \
-            --title "Transport Planner build ${{ github.run_number }}" \
-            --notes "TransportPlanner.apk: install on your phone for testing (same code as the store version). TransportPlanner-release.aab: the Play Store bundle (signed only if the upload key secrets are set)." \
+            --title "Camelo build ${{ github.run_number }}" \
+            --notes "Camelo.apk: install on your phone for testing (same code as the store version). Camelo-release.aab: the Play Store bundle (signed only if the upload key secrets are set)." \
             --latest
       - uses: actions/upload-artifact@v4
         with:
-          name: TransportPlanner-builds
+          name: Camelo-builds
           path: |
-            android/TransportPlanner.apk
-            android/TransportPlanner-release.aab
+            android/Camelo.apk
+            android/Camelo-release.aab
 
   screens:
     name: Render screens
