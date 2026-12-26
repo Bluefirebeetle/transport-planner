@@ -61,6 +61,9 @@ android {
         create("staging") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
+            // Test builds always show Google's test ads, so you never tap your own real ads.
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
+            buildConfigField("boolean", "TEST_ADS", "true")
             matchingFallbacks += listOf("release")
         }
     }
