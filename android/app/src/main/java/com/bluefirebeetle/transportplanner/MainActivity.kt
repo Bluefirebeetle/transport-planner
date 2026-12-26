@@ -84,7 +84,7 @@ class MainActivity : ComponentActivity(), Platform {
             return
         }
         state.importError = null
-        state.importSession = ImportSession(rows, source)
+        state.importSession = ImportSession(rows, source, state.importFormat)
     }
 
     override fun useText(text: String) {

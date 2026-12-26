@@ -547,7 +547,7 @@ public final class TableImport {
         return true;
     }
 
-    private static void guessUnits(List<List<String>> rows, Guess g) {
+    public static void guessUnits(List<List<String>> rows, Guess g) {
         // from headings
         if (g.header) {
             for (int k = 0; k < g.fields.length; k++) {

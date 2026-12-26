@@ -184,4 +184,14 @@ class ScreensTest {
         show(AppState(null).apply { guideSeen = true; showImport = true })
         shot("17_import_start")
     }
+
+    @Test fun s18_import_chosen_format() {
+        val text = "Crate\t4\t120\t100\t90\t500\nPallet\t2\t240\t150\t160\t1200\n"
+        val state = AppState(null).apply {
+            guideSeen = true; showImport = true; importFormat = InputFormat.DQLWHW
+            importSession = ImportSession(com.bluefirebeetle.transportplanner.engine.TableImport.parseDelimited(text), "text", InputFormat.DQLWHW)
+        }
+        show(state)
+        shot("18_import_chosen_format")
+    }
 }

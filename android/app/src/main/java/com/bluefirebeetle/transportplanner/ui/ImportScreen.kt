@@ -56,6 +56,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bluefirebeetle.transportplanner.AppState
 import com.bluefirebeetle.transportplanner.ImportSession
+import com.bluefirebeetle.transportplanner.InputFormat
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.semantics.Role
 import com.bluefirebeetle.transportplanner.engine.TableImport
 import com.bluefirebeetle.transportplanner.fmt
 
@@ -88,7 +92,7 @@ fun ImportScreen(state: AppState, sources: ImportSources, onAdd: (replace: Boole
                     }
                 }
                 session == null -> SourcePicker(state, sources)
-                else -> Review(session, onAdd, onBack = { state.importSession = null })
+                else -> Review(session, onAdd, onBack = { state.importSession = null }, onFormat = { state.importFormat = it })
             }
         }
     }
@@ -119,17 +123,22 @@ private fun SourcePicker(state: AppState, sources: ImportSources) {
             }
         }
         item {
+            Text("Input format (column order)", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+        }
+        item {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Column order", style = MaterialTheme.typography.titleSmall)
-                    Text("Length · Width · Height · Quantity", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(
-                        "Add a Weight column after Quantity if you have one; you choose per piece or line total on the next screen. " +
-                            "A description column is picked up anywhere. If your table has headings like Qty or L×W×H, they are used instead.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Column(Modifier.padding(vertical = 4.dp)) {
+                    InputFormat.values().forEachIndexed { i, f ->
+                        if (i > 0) HorizontalDivider()
+                        FormatRow(f, state.importFormat == f) { state.importFormat = f }
+                    }
                 }
             }
+            Text(
+                "Weight: choose per piece or line total, kg or tonnes, on the next screen.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
         }
         item {
             Text("Or type rows here", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
@@ -144,7 +153,38 @@ private fun SourcePicker(state: AppState, sources: ImportSources) {
 }
 
 @Composable
-private fun Review(s: ImportSession, onAdd: (Boolean) -> Unit, onBack: () -> Unit) {
+private fun FormatRow(f: InputFormat, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(horizontal = 8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(f.label, style = MaterialTheme.typography.bodyLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+            if (f.hint.isNotEmpty()) Text(f.hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun FormatPicker(s: ImportSession, onPicked: (InputFormat) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Input format: ${s.format.label}", maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Icon(Icons.Filled.ArrowDropDown, null)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            InputFormat.values().forEach { f ->
+                DropdownMenuItem(text = { Text(f.label) }, onClick = { open = false; onPicked(f) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun Review(s: ImportSession, onAdd: (Boolean) -> Unit, onBack: () -> Unit, onFormat: (InputFormat) -> Unit) {
     val rows = s.converted
     val chosen = rows.indices.count { it !in s.excluded }
     Column(Modifier.fillMaxSize()) {
@@ -152,7 +192,8 @@ private fun Review(s: ImportSession, onAdd: (Boolean) -> Unit, onBack: () -> Uni
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Columns read as", style = MaterialTheme.typography.labelLarge)
+                        FormatPicker(s) { f -> s.chooseFormat(f); onFormat(f) }
+                        Text("Columns read as", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
                         Text(s.orderText.ifBlank { "Nothing recognised" }, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         Text("Weight", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
                         val modes = ImportSession.Weight.values()

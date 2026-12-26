@@ -82,11 +82,13 @@ class AppState(private val store: Store?) {
     var importBusy by mutableStateOf(false)
     var importBusyText by mutableStateOf("")
     var importError by mutableStateOf<String?>(null)
+    var importFormat by mutableStateOf(InputFormat.AUTO)
 
     init {
         store?.loadState()?.let {
             cargo = it.cargo; vehicles = it.vehicles; job = it.job; centre = it.centre; rankCost = it.rankCost
             guideSeen = it.guideSeen; page = if (it.cargo.isEmpty()) 0 else it.page.coerceIn(0, 2)
+            importFormat = InputFormat.values().firstOrNull { f -> f.name == it.importFormat } ?: InputFormat.AUTO
         }
         jobs = store?.loadJobs() ?: emptyList()
         brandName = store?.loadBrandName() ?: ""
@@ -94,7 +96,7 @@ class AppState(private val store: Store?) {
     }
 
     fun persist() {
-        store?.saveState(Store.State(cargo, vehicles, job, centre, rankCost, guideSeen, page))
+        store?.saveState(Store.State(cargo, vehicles, job, centre, rankCost, guideSeen, page, importFormat.name))
     }
 
     /* ---------- cargo ---------- */

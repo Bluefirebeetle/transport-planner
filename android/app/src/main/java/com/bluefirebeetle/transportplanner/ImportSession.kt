@@ -6,29 +6,66 @@ import androidx.compose.runtime.setValue
 import com.bluefirebeetle.transportplanner.data.CargoItem
 import com.bluefirebeetle.transportplanner.engine.TableImport
 
+/** Column layouts the user can pick for pasted tables. AUTO uses headings, or Length · Width · Height · Qty (· Weight). */
+enum class InputFormat(val label: String, val columns: List<TableImport.Field>?) {
+    AUTO("Automatic", null),
+    LWHQ("Length · Width · Height · Qty", listOf(TableImport.Field.L, TableImport.Field.W, TableImport.Field.H, TableImport.Field.QTY)),
+    LWHQW("Length · Width · Height · Qty · Weight", listOf(TableImport.Field.L, TableImport.Field.W, TableImport.Field.H, TableImport.Field.QTY, TableImport.Field.KG)),
+    DLWHQW("Description · Length · Width · Height · Qty · Weight", listOf(TableImport.Field.DESC, TableImport.Field.L, TableImport.Field.W, TableImport.Field.H, TableImport.Field.QTY, TableImport.Field.KG)),
+    DQLWHW("Description · Qty · Length · Width · Height · Weight", listOf(TableImport.Field.DESC, TableImport.Field.QTY, TableImport.Field.L, TableImport.Field.W, TableImport.Field.H, TableImport.Field.KG)),
+    QLWHW("Qty · Length · Width · Height · Weight", listOf(TableImport.Field.QTY, TableImport.Field.L, TableImport.Field.W, TableImport.Field.H, TableImport.Field.KG)),
+    DIMS("Description · L×W×H · Qty · Weight", listOf(TableImport.Field.DESC, TableImport.Field.DIMS, TableImport.Field.QTY, TableImport.Field.KG));
+
+    val hint: String get() = when (this) {
+        AUTO -> "Uses your table's headings (Qty, L×W×H, Weight…). Without headings: Length · Width · Height · Qty, then Weight if there is a 5th number."
+        DIMS -> "Sizes in one cell, like 120x100x90."
+        else -> ""
+    }
+}
+
 /** A table being imported: the raw rows plus the user's choices (headings, column meanings, units). */
-class ImportSession(val rows: List<List<String>>, val source: String) {
+class ImportSession(val rows: List<List<String>>, val source: String, startFormat: InputFormat = InputFormat.AUTO) {
     private val first = TableImport.guess(rows)
     var headerRow by mutableStateOf(first.headerRow)
-    var fields by mutableStateOf(first.fields.toList())
+    var format by mutableStateOf(startFormat)
+        private set
+    var fields by mutableStateOf(fieldsFor(startFormat))
+
+    private fun fieldsFor(f: InputFormat): List<TableImport.Field> {
+        val cols = f.columns ?: return first.fields.toList()
+        val n = maxOf(first.fields.size, 1)
+        return List(n) { cols.getOrElse(it) { TableImport.Field.IGNORE } }
+    }
+
+    /** Pick a column layout; columns are then read by position (a heading row, if found, is still skipped). */
+    fun chooseFormat(f: InputFormat) {
+        format = f
+        fields = fieldsFor(f)
+        weight = weightFromFields()
+        val g = guess()
+        TableImport.guessUnits(rows, g)
+        unit = g.sizeUnit; tonnes = g.tonnes; unitReason = g.sizeReason
+        excluded = converted.withIndex().filter { !it.value.usable() }.map { it.index }.toSet()
+    }
+
+    private fun weightFromFields() = when {
+        TableImport.Field.KG_TOTAL in fields -> Weight.TOTAL
+        TableImport.Field.KG in fields -> Weight.PIECE
+        else -> Weight.NONE
+    }
     var unit by mutableStateOf(first.sizeUnit)
     var tonnes by mutableStateOf(first.tonnes)
-    val unitReason: String = first.sizeReason
+    var unitReason by mutableStateOf(first.sizeReason)
+        private set
     /** Rows left out; rows with no usable size start unticked. */
     /** How the weight is given: no weight column, weight per piece, or total weight of the line. */
     enum class Weight(val label: String) { NONE("No weight"), PIECE("Per piece"), TOTAL("Line total") }
 
-    var weight by mutableStateOf(
-        when {
-            TableImport.Field.KG_TOTAL in first.fields -> Weight.TOTAL
-            TableImport.Field.KG in first.fields -> Weight.PIECE
-            else -> Weight.NONE
-        }
-    )
+    var weight by mutableStateOf(weightFromFields())
         private set
 
     /** The column holding weights (remembered so it can be switched off and on again). */
-    private var weightCol: Int = first.fields.indexOfFirst { it == TableImport.Field.KG || it == TableImport.Field.KG_TOTAL }
+    private var weightCol: Int = fields.indexOfFirst { it == TableImport.Field.KG || it == TableImport.Field.KG_TOTAL }
 
     /** False when "Per piece"/"Line total" was chosen but the table has no column left for it. */
     val weightColumnFound: Boolean get() = weight == Weight.NONE || fields.any { it == TableImport.Field.KG || it == TableImport.Field.KG_TOTAL }
@@ -64,7 +101,7 @@ class ImportSession(val rows: List<List<String>>, val source: String) {
     val orderText: String get() = fields.filter { it != TableImport.Field.IGNORE }.joinToString(" · ") { it.label }
 
     var excluded by mutableStateOf(
-        TableImport.convert(rows, first).withIndex().filter { !it.value.usable() }.map { it.index }.toSet()
+        TableImport.convert(rows, guess()).withIndex().filter { !it.value.usable() }.map { it.index }.toSet()
     )
 
     val columns: Int get() = fields.size
@@ -95,11 +132,7 @@ class ImportSession(val rows: List<List<String>>, val source: String) {
             if (f != TableImport.Field.IGNORE) for (i in list.indices) if (i != k && list[i] == f) list[i] = TableImport.Field.IGNORE
             list[k] = f
         }
-        weight = when {
-            TableImport.Field.KG_TOTAL in fields -> Weight.TOTAL
-            TableImport.Field.KG in fields -> Weight.PIECE
-            else -> Weight.NONE
-        }
+        weight = weightFromFields()
     }
 
     fun items(): List<CargoItem> {
@@ -112,5 +145,9 @@ class ImportSession(val rows: List<List<String>>, val source: String) {
             if (weight == Weight.NONE) it.problems.remove("weight missing")
             CargoItem(d = it.d, q = it.q, l = it.l, w = it.w, h = it.h, kg = it.kg, st = st, ms = ms, rot = it.rot, cap = cap)
         }
+    }
+
+    init {
+        if (startFormat != InputFormat.AUTO) chooseFormat(startFormat)
     }
 }

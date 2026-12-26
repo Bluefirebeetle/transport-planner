@@ -23,6 +23,7 @@ class Store(context: Context) {
         val rankCost: Boolean,
         val guideSeen: Boolean,
         val page: Int,
+        val importFormat: String = "AUTO",
     )
 
     fun loadState(): State? = try {
@@ -38,6 +39,7 @@ class Store(context: Context) {
                 centre = o.optString("place") == "centre",
                 rankCost = o.optString("rank") == "cost",
                 guideSeen = o.optBoolean("guideSeen", false),
+                importFormat = o.optString("importFormat", "AUTO"),
                 page = o.optInt("page", 0),
             )
         }
@@ -54,6 +56,7 @@ class Store(context: Context) {
             .put("rank", if (s.rankCost) "cost" else "trips")
             .put("guideSeen", s.guideSeen)
             .put("page", s.page)
+            .put("importFormat", s.importFormat)
         writeSafely(stateFile, o.toString())
     }
 
